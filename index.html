@@ -1,0 +1,1197 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>四上數學｜考卷檢討</title>
+<link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB2aWV3Qm94PSIwIDAgNDggNDgiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CiAgPHJlY3Qgd2lkdGg9IjQ4IiBoZWlnaHQ9IjQ4IiByeD0iMTMiIGZpbGw9IiMwODdENzAiLz4KICA8cGF0aCBkPSJNOSAxNC41aDExbS01LjUtNS40djEwLjhtMTQtNS40aDEwLjFtLTI4IDE1IDggOC4xbTAtOC4xLTggOC4xIiBzdHJva2U9IiNmZmYiIHN0cm9rZS13aWR0aD0iMy4yIiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4KICA8cGF0aCBkPSJNMjggMzMuNmgxMSIgc3Ryb2tlPSIjZmZkYTcyIiBzdHJva2Utd2lkdGg9IjMuMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+CiAgPGNpcmNsZSBmaWxsPSIjZmZkYTcyIiBjeD0iMzMuNSIgY3k9IjI4IiByPSIxLjkiLz48Y2lyY2xlIGZpbGw9IiNmZmRhNzIiIGN4PSIzMy41IiBjeT0iMzkiIHI9IjEuOSIvPgo8L3N2Zz4K">
+<style>:root {
+  font-size: min(.651042vw, 1.157408dvh);
+  --bg: #eef5f3;
+  --ink: #193339;
+  --secondary: #496064;
+  --teal: #087d70;
+  --teal-deep: #05695f;
+  --pale: #e1f4ee;
+  --line: #d4e2df;
+  --white:#fff;
+  --raised: 0 .2rem .35rem #133d3705, 0 .55rem 1.4rem #183b3308;
+  --panel: 1px solid var(--line);
+  --pen: #dc3838;
+}
+* { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+body {
+  margin:0; height:100vh; height:100dvh; overflow:hidden;
+  font-family: "PingFang TC","Microsoft JhengHei","Noto Sans TC","Heiti TC",sans-serif;
+  background:var(--bg); color:var(--ink); font-size:2rem;
+  user-select:none; -webkit-user-select:none; -webkit-touch-callout:none;
+  overscroll-behavior:none; text-rendering:optimizeLegibility;
+}
+button {
+  font:inherit; border:0; background:none; color:inherit; cursor:pointer; padding:0;
+  display:inline-flex; gap:.8rem; align-items:center; justify-content:center; flex-shrink:0;
+  position:relative; font-weight:600; white-space:nowrap; line-height:1.25;
+  border-radius:1.2rem; touch-action:manipulation;
+  transition:background-color .12s, box-shadow .12s;
+}
+button:focus-visible {outline:.33rem solid #e19612; outline-offset:.12rem}
+button:disabled {cursor:default; color:#a6b4b5;}
+button:active:not(:disabled) {filter:brightness(.95)}
+[hidden] {display:none!important}
+.icon {display:block; width:1.2em; height:1.2em; flex:none}
+.light,.primary {padding:0 1.85rem; height:5.2rem; border:var(--panel); background:var(--white); box-shadow:0 .18rem .26rem #1a453a08}
+.primary {background:var(--teal); border-color:var(--teal); color:white; box-shadow:0 .25rem .46rem #0751451c}
+.light:disabled, .primary:disabled {background:#f7faf9; color:#8a9c9e; box-shadow:none; border-color:#d9e4e1}
+#app {display:grid; grid-template-columns:9.5rem 1fr 9.5rem; gap:2.1rem; padding:1.8rem; width:100%; height:100%}
+main {margin:auto; width:100%; height:100%; min-width:0; min-height:0; display:grid; grid-template-rows:5.8rem 1fr 5.7rem; gap:1.65rem}
+header, .header-actions, .brand, .course, footer, .view-actions, .pagination, #numbers, #palette, .symbol, .rail, .rail button, .dialog-head, .dialog-actions, .dialog-bottom, .tool-head {display:flex; align-items:center}
+header {gap:1.9rem; padding:0 .2rem; letter-spacing:.02em; white-space:nowrap}
+.brand {gap:1.35rem; font-size:3.08rem; font-weight:750; letter-spacing:.025em}
+.brand img {width:4.75rem; height:4.75rem}
+.course {gap:1.4rem; font-size:2.44rem; color:var(--secondary); font-weight:500}
+.course:before {content:""; width:1px; height:3.06rem; background:#bacfca; margin-right:.6rem}
+.course strong {font-size:2.64rem; color:var(--ink)}
+#progress {letter-spacing:.055em; color:#905509; background:#fff2cf; border:1px solid #f5dea8; padding:.35rem 1.02rem; border-radius:.85rem; font-size:1.7rem; font-weight:600}
+.header-actions {margin-left:auto; gap:1.15rem}
+.header-actions .light {font-size:1.95rem; height:4.8rem; padding:0 1.6rem; gap:.9rem; color:#29474a}
+.header-actions .icon {width:2.25rem;height:2.25rem}
+
+/* Same touch targets on either side of the display. */
+.rail {
+  flex-direction:column; padding:1rem .72rem; height:100%; min-height:0; gap:.26rem;
+  border:var(--panel); background:#fff; border-radius:2.25rem; box-shadow:var(--raised);
+}
+.rail button {
+  flex:1; width:100%; flex-direction:column; gap:.55rem; border-radius:1.33rem; color:#304b50;
+  font-size:1.74rem; font-weight:600; letter-spacing:.01em; min-height:0;
+}
+.rail .symbol {width:3rem;height:3rem;position:relative;justify-content:center}
+.rail .icon {width:2.95rem;height:2.95rem;stroke-width:1.85}
+.rail button:disabled {color:#a2b2b4}
+.rail .divider {display:block; width:68%; height:1px; background:#e0eae7; margin:.42rem 0; flex-shrink:0}
+.rail [aria-pressed="true"], .view-actions [aria-pressed="true"] {background:var(--teal); color:white}
+.rail [data-action="pen"] .symbol:after {
+  content:""; position:absolute; right:-.65rem; bottom:-.1rem; width:1.2rem; height:1.2rem;
+  background:var(--pen); border:.23rem solid white; border-radius:50%;
+}
+.rail [data-action="answer"] {background:#fff1cc; color:#77470b; font-size:1.64rem;}
+.rail [data-action="answer"][aria-pressed="true"] {background:#ffd778; color:#5c380b}
+
+/* All lesson material lives in one 1280-unit coordinate system, including ink. */
+#stage {
+  position:relative; min-height:0; overflow:hidden; isolation:isolate; border-radius:2.4rem;
+  background:#fff; box-shadow:var(--raised), 0 0 0 1px #d6e3df;
+}
+#stage.inset {background:#e1ebe8}
+#stage.inset #sheet {border-radius:20px; box-shadow:0 0 0 1px #dae5e1,0 3px 7px #162b240d;}
+#sheet {position:absolute; width:1280px; left:50%; top:50%; overflow:hidden; background:white; transform-origin:50% 50%; font-size:24px}
+#exercise {height:100%;display:flex;flex-direction:column}
+#exercise > * {flex-shrink:0}
+#ink {position:absolute; inset:0; z-index:2; width:100%; height:100%; touch-action:none; cursor:crosshair;}
+#ink[data-mode="erase"] {cursor:none}
+#ink[data-mode="pan"] {cursor:grab}
+#ink[data-mode="pan"]:active {cursor:grabbing}
+#rubber {position:absolute; transform:translate(-50%,-50%); z-index:4; border-radius:50%; border:1.5px solid #08675f; background:#e3fbf77d; pointer-events:none}
+
+/* The title, the two questions and the answer key share the ink's fixed coordinates. */
+.brief {height:91px; display:flex; align-items:center; padding:0 34px; gap:23px; border-bottom:2px solid #dce9e6; white-space:nowrap}
+.section-no {font-weight:650; font-size:25px; line-height:46px; padding:0 17px; background:var(--teal); color:white; border-radius:12px; letter-spacing:.035em}
+h1 {font-size:35px; font-weight:650; color:#163438; margin:0; line-height:1.25; letter-spacing:.01em}
+.points,.method-note {font-weight:500; color:#50706d; font-size:21px}
+.points {margin-left:auto}
+.method-note {background:#f2f8f6; padding:5px 12px; border-radius:10px}
+.clear {z-index:3; padding:9px 14px; border-radius:11px; border:1.5px solid var(--line); color:#436661; background:#fff; font-size:20px; min-height:46px; gap:8px}
+.clear:disabled {color:#708885}
+.clear .icon {width:23px;height:23px}
+.paired {display:grid; grid-template-columns:1fr 1fr; flex:1; min-height:0}
+.panel {display:flex; flex-direction:column; min-height:0; min-width:0}
+.panel+.panel {border-left:2px dashed #c1d7d1}
+.question-number {position:relative; flex:none; display:inline-grid; place-items:center; height:48px; width:48px; background:var(--pale); color:var(--teal-deep); border-radius:50%; font:650 29px/1 "Avenir Next",Arial,sans-serif}
+.dots {background-color:#fcfefd; background-image:radial-gradient(circle,#d5e4e1 1.3px,transparent 1.55px); background-size:26px 26px; background-position:center 1px}
+.solution {visibility:hidden; color:#bd3c2c; font-weight:650}
+.revealed .solution {visibility:visible}
+h2 {margin:0; color:#142f35}
+h2 b {font-family:"Avenir Next","Helvetica Neue",Arial,sans-serif; font-weight:700; line-height:1; background:linear-gradient(transparent 74%,#ffe49b 74% 95%,transparent 95%)}
+
+/* 一、三　勾選 */
+.choice-lead {padding:32px 31px 0 35px; display:flex; gap:19px; align-items:flex-start; position:relative}
+.choice-lead .question-number {margin-top:6px}
+.choice-lead h2 {font-weight:600; font-size:38px; letter-spacing:.012em; line-height:1.58; white-space:nowrap}
+.choice-lead h2 b {font-size:1.11em}
+.choice-lead img {height:113px; width:154px; object-fit:contain; position:absolute; top:32px; right:22px}
+.options {padding:26px 45px 34px 103px; display:flex; flex-direction:column; gap:17px}
+.options>div {display:flex; gap:23px; align-items:center; font-size:39px; font-weight:550; line-height:1.42; white-space:nowrap}
+.tick {position:relative; width:47px; height:47px; border:3px solid #547772; border-radius:7px; flex:none}
+.tick .solution {position:absolute; inset:0; display:grid; place-items:center}
+.tick .icon {width:42px; height:42px; stroke-width:3.5}
+.work {flex:1; border-top:2px solid #e1ece9; padding:19px 36px; min-height:0}
+.work-label {display:inline-flex; align-items:center; gap:8px; font-weight:550; color:#537671; background:#fcfefd; font-size:21px}
+#exercise[data-kind="equivalent"] .choice-lead {padding-top:23px}
+#exercise[data-kind="equivalent"] .choice-lead h2 {font-size:37px; line-height:1.48}
+#exercise[data-kind="equivalent"] .options {gap:13px; padding-top:15px; padding-bottom:23px}
+#exercise[data-kind="equivalent"] .options>div {font-size:40px; font-weight:600; font-variant-numeric:tabular-nums}
+
+/* 二　連線。兩段 SVG 的上下界與四列端點共用同一個格線。 */
+.match {flex:1; min-height:0; --cap:70px; padding:25px 58px 27px 30px; display:grid; grid-template-columns:310px 1fr 126px 1fr 142px; grid-template-rows:minmax(0,1fr)}
+.match-col {display:grid; grid-template-rows:var(--cap) repeat(4,minmax(0,1fr)); place-items:center; position:relative; z-index:1}
+.match-col strong {font-size:30px; color:var(--teal-deep); background:#e4f5ef; padding:5px 20px; border-radius:12px; text-align:center; font-weight:650}
+.match-col>div {width:100%; display:flex; align-items:center; justify-content:center; font-size:45px; font-variant-numeric:tabular-nums; font-weight:600; position:relative; gap:19px}
+.expressions>div {justify-content:flex-start; padding-left:8px; font-size:41px}
+.expressions .question-number {height:44px;width:44px;font-size:26px}
+.match-col>div:after, .quotients>div:before {content:"";position:absolute;width:17px;height:17px;background:var(--ink); border-radius:50%;top:50%;transform:translateY(-50%)}
+.quotients>div:before,.remainders>div:after {left:-8.5px}
+.quotients>div:after,.expressions>div:after {right:-8.5px}
+.paths {position:relative; margin-top:var(--cap); min-height:0}
+.paths svg {position:absolute; inset:0; width:100%; height:100%; overflow:visible}
+.paths line {stroke:currentColor; stroke-width:5}
+
+/* 四　直式。每一位有固定的橫座標，行數多時等比縮小。 */
+.blank {display:inline-flex; align-items:center; justify-content:center; border-bottom:2.5px solid #488176; line-height:1.25}
+.sum {display:flex; align-items:center; white-space:nowrap; justify-content:flex-start; padding:0 24px 0 30px; height:119px; flex:none; font-size:41px; font-weight:600; gap:14px; font-variant-numeric:tabular-nums}
+.sum .blank {min-width:192px; flex:1; font-size:39px; margin-right:7px}
+.working {flex:1; min-height:0; display:flex; flex-direction:column; border-top:2px solid #e1ece9}
+.division-space {display:flex; align-items:flex-start; justify-content:center; flex:1; min-height:0; gap:28px; padding:23px 8px 24px}
+.long-division {display:block; max-height:100%; max-width:100%; flex:none; width:calc(var(--natural-width)*1.28); height:calc(var(--natural-height)*1.28)}
+.long-division text {font:600 37px "Helvetica Neue",Arial,sans-serif; text-anchor:middle; fill:currentColor; font-variant-numeric:tabular-nums}
+.long-division .divisor {text-anchor:end; letter-spacing:2px}
+.long-division path {stroke:currentColor; stroke-width:2.3; fill:none; stroke-linecap:round; stroke-linejoin:round}
+
+/* 五　題幹、演算及答句分開排版，顯示解答時不改變座標。 */
+.stories .story-lead {display:flex; align-items:flex-start; gap:13px; padding:17px 15px 15px 24px; height:181px; flex:none}
+.story-lead h2 {flex:1; min-width:0; font-size:32.5px; font-weight:550; line-height:49px; letter-spacing:.005em; word-spacing:-.08em}
+.story-lead h2 span {display:block; white-space:nowrap}
+.story-lead h2 b {font-size:1.05em; font-weight:650; background:none}
+.story-lead u {text-decoration-thickness:1.7px;text-underline-offset:5px}
+.story-lead .question-number {width:41px; height:41px; font-size:26px; margin-top:4px}
+.stories .formula {font-size:35px; font-weight:600; line-height:1.25; text-align:center; margin:9px 0 2px; flex:none}
+.stories .division-space {padding:4px 6px 12px; align-items:center}
+.stories .long-division {width:calc(var(--natural-width)*1.08); height:calc(var(--natural-height)*1.08)}
+.or {color:#547571; font-weight:600; font-size:25px}
+.answer-row {height:74px; flex:none; display:flex; align-items:center; background:#ecf8f4; border-top:2px solid #d4e9e2; gap:24px; padding:0 29px; color:#163d3b; font-size:33px; line-height:1.2; font-weight:600}
+.label-answer {display:inline-grid; place-items:center; width:43px; height:43px; color:#0e7465; border:2px solid #238373; border-radius:50%; font-size:25px}
+.answer-field {display:flex; align-items:center; gap:11px; white-space:nowrap; color:#245e57; font-size:31px}
+.answer-field .blank {width:179px; font-size:34px}
+.answer-row:has(.answer-field:nth-child(2):last-child) .blank {width:272px}
+.extended .working {flex-direction:row; align-items:center; justify-content:space-evenly; padding:0 16px}
+.extended .formula {font-size:32px; margin:0; white-space:nowrap}
+.extended .division-space {align-self:stretch; flex:0 0 232px; padding:10px 0}
+
+.tall .paired {grid-template-columns:1fr; grid-template-rows:1fr 1fr}
+.tall .panel+.panel {border:0; border-top:3px dashed #a1c6bd}
+.tall .choice-lead h2, .tall #exercise[data-kind="equivalent"] .choice-lead h2 {font-size:44px}
+.tall .options>div,.tall #exercise[data-kind="equivalent"] .options>div {font-size:46px}
+.tall .choice-lead img {width:215px; height:155px; top:10px; right:110px}
+.tall .sum {padding:0 96px; gap:33px; font-size:51px}
+.tall .sum .blank {max-width:365px; font-size:50px}
+.tall .story-lead {padding-left:40px; height:201px}
+.tall .story-lead h2 {font-size:38px; line-height:1.43}
+.tall .answer-row {gap:70px}
+.tall .answer-field .blank {width:280px}
+
+/* Controls below the board */
+footer {display:grid; grid-template-columns:1fr auto 1fr; padding:0 .8rem}
+#palette {justify-self:start; gap:.55rem}
+[data-action="color"] {width:4.5rem;height:4.9rem}
+[data-action="color"] span {display:grid;place-items:center; width:3.2rem;height:3.2rem;color:white;border-radius:50%;background:var(--color)}
+[data-action="color"] .icon {width:2rem;height:2rem;visibility:hidden;stroke-width:3}
+[data-action="color"][aria-pressed="true"] span {box-shadow:0 0 0 .28rem var(--bg),0 0 0 .51rem var(--color)}
+[data-action="color"][aria-pressed="true"] .icon {visibility:visible}
+.pagination {gap:2.4rem}
+.pagination > button {font-size:2.13rem; min-width:13.3rem; gap:1rem}
+.pagination > button .icon {stroke-width:2.2}
+#numbers {gap:.85rem}
+#numbers button {width:4.7rem; height:4.7rem; border-radius:50%; font:600 2.22rem "Avenir Next",Arial,sans-serif; color:#496164}
+#numbers button[aria-current="page"] {color:#fff; background:var(--teal)}
+.view-actions {justify-self:end; gap:.4rem}
+.view-actions button {height:4.8rem; padding:0 1.15rem; color:#3a5c5b; font-size:2.05rem; font-weight:600; font-variant-numeric:tabular-nums}
+.view-actions .icon {width:2.55rem; height:2.55rem}
+@media (hover:hover) {
+  .rail button:enabled:not([aria-pressed="true"]):not([data-action="answer"]):hover,
+  #numbers button:not([aria-current]):hover, .view-actions button:not([aria-pressed="true"]):hover,
+  .clear:enabled:hover, .tool-head button:hover, .dialog-head button:hover, .dialog-bottom button:hover {background:var(--pale); color:var(--teal-deep)}
+  .light:enabled:hover, .dialog-list button:hover, .tool-choices button:hover {border-color:#86bab1; background:#f3fbf7}
+  .rail [data-action="answer"]:hover {background:#ffe5a0}
+  .primary:enabled:hover {background:var(--teal-deep)}
+  #palette button:hover span {transform:scale(1.07)}
+}
+
+/* Popovers and lesson navigation */
+dialog, #tools {
+  border:var(--panel); background:white; color:var(--ink); border-radius:2.4rem;
+  padding:3.4rem; box-shadow:0 2rem 7rem #0c39322b;
+}
+dialog {width:min(70rem,94vw); max-height:94dvh}
+dialog::backdrop {background:#13353159; backdrop-filter:blur(3px)}
+.dialog-head, .tool-head {justify-content:space-between; gap:1.5rem; margin-bottom:2.2rem}
+.dialog-head h2, .tool-head {margin:0; font-weight:650; font-size:3.1rem}
+.dialog-head button, .tool-head button {width:4.6rem; height:4.6rem; font-size:2.3rem}
+.dialog-list {display:grid;gap:1.45rem}
+.dialog-list button {padding:1.85rem; border:var(--panel); border-radius:1.5rem; justify-content:start; gap:2rem; color:var(--secondary); font-weight:500; font-size:2.2rem}
+.dialog-list [aria-current] {background:#effaf6; border-color:#7cb6aa;}
+.dialog-list strong {color:var(--ink); font-size:2.55rem}
+.dialog-list button > .icon {margin-left:auto}
+.item-number, .course-logo {display:grid;place-items:center;background:#e2f4ee; color:var(--teal-deep); font-size:2.3rem; font-weight:700; width:5.3rem; height:5.3rem; border-radius:1.3rem}
+[aria-current] .item-number {background:var(--teal); color:white}
+.dialog-actions {justify-content:flex-end; gap:1.6rem; margin-top:3rem}
+.dialog-actions button {height:5.9rem; padding:0 2.2rem}
+.dialog-bottom {justify-content:space-between; color:var(--secondary); margin-top:2rem}
+.dialog-bottom button {color:var(--teal-deep); padding:1rem}
+dialog p {color:var(--secondary); line-height:1.6; margin:1rem 0; font-size:2.3rem}
+.save-result {display:flex;align-items:center;gap:1rem;color:var(--teal-deep);font-weight:600}
+#tools {position:fixed; z-index:10; width:min(35rem,85vw); padding:1.9rem 2.25rem 2.3rem; max-height:95dvh; overflow:auto}
+.tool-head, #tools h3 {font-size:2.2rem; font-weight:600}
+#tools h3 {margin:2.3rem 0 1.5rem}
+.tool-head {margin:0 0 1rem}
+.tool-choices {display:grid;grid-template-columns:repeat(3,1fr); gap:1.2rem}
+.tool-choices button {display:flex; flex-direction:column; justify-content:end; gap:1.5rem; width:100%; height:10.6rem; padding-bottom:1.4rem; border:var(--panel); border-radius:1.4rem}
+.tool-choices button[aria-pressed=true] {background:var(--pale); border-color:var(--teal); color:var(--teal-deep)}
+.width span {width:5rem; height:calc(var(--width)*.1rem); border-radius:5rem; background:var(--pen); margin:auto 0}
+.width[data-action="size"] span {width:calc(var(--width)*.1rem); background:#fff; box-shadow:0 0 0 .2rem var(--secondary); margin:0 0 .3rem}
+#status {position:fixed; left:50%; bottom:10rem; transform:translateX(-50%); z-index:12; background:#173e3bee; color:white; padding:1.45rem 2.45rem; text-align:center; border-radius:1.6rem; font-size:2.15rem; box-shadow:var(--raised); pointer-events:none}
+@media(min-aspect-ratio:19/10) {
+  main {max-width:142rem}
+}
+@media(max-aspect-ratio:3/2) {
+  :root {font-size:min(.76vw,1.12dvh)}
+  #app {gap:1.55rem; padding:1.6rem}
+  main {gap:1.5rem}
+}
+@media(orientation:portrait) {
+  :root {font-size:1vw}
+  #app {grid-template-columns:1fr;grid-template-rows:10rem 1fr 10rem;gap:1rem;padding:1rem}
+  .rail {flex-direction:row; gap:.3rem; padding:.48rem}
+  .rail button {height:100%}
+  .rail .divider {width:1px;height:70%;margin:0}
+  .rail .icon {width:3.5rem;height:3.5rem}
+  .rail button, .rail [data-action="answer"] {font-size:1.95rem}
+  .brand {font-size:3rem}
+  #progress {display:none}
+  .course {gap:.8rem}
+  .header-actions .light {padding:0 1.1rem}
+  .pagination {gap:1rem}
+  .pagination > button {min-width:11rem}
+  main {height:min(100%,163rem);align-self:center}
+  #tools {width:44rem}
+  #status {width:max-content;max-width:90vw}
+}
+@media(orientation:portrait) and (max-width:650px) {
+  #app {grid-template-rows:14rem 1fr 14rem; gap:2rem; padding:1.5rem}
+  main {gap:2rem; grid-template-rows:9rem 1fr 9rem}
+  .rail button, .rail [data-action="answer"] {font-size:2.55rem; gap:1.3rem; letter-spacing:0}
+  .rail .symbol, .rail .symbol .icon {width:4.4rem; height:4.4rem}
+  .rail .divider {display:none}
+  .rail button[data-action="answer"] {flex:1.35}
+  .brand {font-size:3.5rem}
+  .course, .course strong {font-size:3rem}
+  .header-actions .light, .pagination > button {height:8rem; font-size:2.6rem; padding:0 1.5rem}
+  #numbers button {height:6.5rem; width:6.5rem; font-size:3rem}
+  #numbers {gap:.25rem}
+  .pagination {gap:.75rem}
+  #palette {gap:.35rem}
+  #palette button {width:5.8rem;height:8rem}
+  #palette button span {width:4.5rem;height:4.5rem}
+  .view-actions button {font-size:2.6rem; padding:0 .7rem; height:8rem}
+  [data-action="pan"] span {display:none}
+  #modal, #tools {font-size:3.2rem;width:90vw}
+  #modal h2, .tool-head {font-size:4.4rem}
+  .dialog-head button, .tool-head button {width:8rem; height:8rem; font-size:4rem}
+  .dialog-list button, .dialog-list strong, dialog p, #tools h3 {font-size:3.5rem}
+  .dialog-list button, .dialog-actions button {height:12rem}
+  .tool-choices button {height:15rem}
+  #tools [data-action="color"] span {width:6rem;height:6rem}
+}
+@media(prefers-reduced-motion:reduce) {button {transition:none}}
+
+dialog.overview {width:min(113rem,95vw); padding:3rem 3.4rem 2rem}
+.chapters {display:grid}
+.chapter {display:flex; align-items:center; gap:1.7rem; padding:1.7rem 0; border-top:1px solid var(--line)}
+.chapter h3 {display:flex; align-items:center; margin:0; width:29rem; flex:none; font-size:2.35rem; font-weight:600; gap:1.5rem}
+.chapter h3 span {width:4.7rem; line-height:4.7rem; text-align:center; border-radius:1.2rem; color:var(--teal-deep); background:var(--pale)}
+.chapter > div {display:flex; gap:1rem; flex-wrap:wrap}
+.chapter button {font-variant-numeric:tabular-nums; font-size:2.14rem; border:var(--panel); background:#fbfdfc; min-width:11.2rem; height:6rem; color:#24494a}
+.chapter button[aria-current] {color:white; background:var(--teal); border-color:var(--teal)}
+.chapter button:not([aria-current]):hover {background:var(--pale); border-color:#8fbfb5}
+.overview .dialog-bottom {margin-top:1rem}
+@media(orientation:portrait) {
+  .chapter {display:grid; gap:1rem}
+  .chapter h3 {width:auto}
+  .chapter button {height:7rem; min-width:12rem}
+}
+@media(orientation:portrait) and (max-width:650px) {
+  .chapter button {height:9.5rem; min-width:12.6rem; font-size:2.9rem}
+  .chapter h3 {font-size:3.5rem}
+  .chapter h3 span {width:6rem;line-height:6rem}
+}
+
+/* 全卷簡答。保留原有工具，題頁只用黑字和橫線。 */
+.dialog-bottom .key-link {border:1px solid #9cb8b2; padding:1.25rem 1.9rem}
+.key-only {display:none}
+.key-view .key-only {display:inline-flex}
+.key-view {background:#fff; --ink:#171717; --secondary:#333; --line:#d5d5d5; --raised:none; --teal:#232323; --teal-deep:#151515; --pale:#f1f1f1}
+.key-view .brand img {display:none}
+.key-view .course:before {background:#aaa}
+.key-label {font-size:2.56rem}
+.key-view #progress {border:0; background:none; padding:0; color:#333; font-size:2rem}
+.key-view #stage {border-radius:0; box-shadow:0 0 0 1px #999}
+.key-view .header-actions .light:enabled,.key-view .rail button:enabled:not([aria-pressed="true"]),.key-view .view-actions button:not([aria-pressed="true"]),.key-view #numbers button:not([aria-current]) {color:#222}
+.key-view .rail {border-radius:1.2rem}
+.key-view .rail .divider {background:#ddd}
+.key-view .rail [data-action="answer"]:not([aria-pressed="true"]) {background:#ededed}
+.key-view .rail [data-action="answer"][aria-pressed="true"] {color:white; background:#222}
+.key-view .rail button:disabled,.key-view .header-actions button:disabled {color:#969696}
+.key-view .primary:disabled,.key-view .light:disabled {color:#989898;background:#fafafa;border-color:#ddd}
+.answer-key {
+  display:grid; height:100%; grid-template-rows:1.3fr 1.3fr 2.3fr 3.3fr 2.3fr;
+  color:#111; background:#fff; font-variant-numeric:tabular-nums;
+  padding:4px 27px;
+}
+.key-row {display:grid; grid-template-columns:165px 1fr; align-items:stretch; padding:9px 0}
+.key-row+.key-row {border-top:1.5px solid #888}
+.key-row h2 {display:flex; align-items:center; color:inherit; font-size:32px; font-weight:650; white-space:nowrap}
+.key-row ol {display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); grid-auto-rows:1fr; margin:0; padding:0; list-style:none}
+.key-statements ol,.key-equivalent ol {grid-template-columns:repeat(2,minmax(0,1fr))}
+.key-row li {position:relative; display:flex; align-items:center; white-space:nowrap; gap:10px; font-size:35px; line-height:1.22}
+.key-row .key-number {font:500 32px/1.4 "PingFang TC","Microsoft JhengHei","Noto Sans Symbols",sans-serif; width:36px; flex:none; text-align:center}
+.key-row .solution {color:#111; font-weight:550}
+.key-stories li {font-size:31px}
+.key-match li {font-size:32px; line-height:1.4}
+#exercise:not(.revealed) .key-row li:after {content:""; position:absolute; left:46px; right:33px; bottom:15%; border-bottom:1px solid #aaa}
+.tall .answer-key {grid-template-rows:1.3fr 2.3fr 2.3fr 6.3fr 4.3fr}
+.tall .key-row ol {grid-template-columns:repeat(2,minmax(0,1fr))}
+.tall .key-row li {font-size:42px; line-height:1.4}
+.tall .key-row .key-number {font-size:38px; width:42px}
+@media (orientation:portrait) {
+  .key-view .course, .key-view .key-label {font-size:2.8rem}
+  .key-view header {gap:1rem}
+  .key-view .header-actions button {font-size:2.3rem; padding:0 1rem}
+  .dialog-bottom .key-link {min-height:8rem}
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <nav class="rail" id="left" aria-label="左側導覽"></nav>
+  <main>
+    <header>
+      <div class="brand"><img src="data:image/svg+xml;base64,PHN2ZyB2aWV3Qm94PSIwIDAgNDggNDgiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CiAgPHJlY3Qgd2lkdGg9IjQ4IiBoZWlnaHQ9IjQ4IiByeD0iMTMiIGZpbGw9IiMwODdENzAiLz4KICA8cGF0aCBkPSJNOSAxNC41aDExbS01LjUtNS40djEwLjhtMTQtNS40aDEwLjFtLTI4IDE1IDggOC4xbTAtOC4xLTggOC4xIiBzdHJva2U9IiNmZmYiIHN0cm9rZS13aWR0aD0iMy4yIiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4KICA8cGF0aCBkPSJNMjggMzMuNmgxMSIgc3Ryb2tlPSIjZmZkYTcyIiBzdHJva2Utd2lkdGg9IjMuMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+CiAgPGNpcmNsZSBmaWxsPSIjZmZkYTcyIiBjeD0iMzMuNSIgY3k9IjI4IiByPSIxLjkiLz48Y2lyY2xlIGZpbGw9IiNmZmRhNzIiIGN4PSIzMy41IiBjeT0iMzkiIHI9IjEuOSIvPgo8L3N2Zz4K" alt=""><span>四上數學</span></div>
+      <div class="course"><span id="unit"></span><strong id="title"></strong></div>
+      <strong class="key-only key-label">全卷簡答</strong>
+      <span id="progress" aria-live="polite"></span>
+      <div class="header-actions">
+        <button class="key-only light" data-action="clear">清除筆跡</button>
+        <button class="light" data-action="list"><i data-icon="grid"></i>題目總覽</button>
+        <button class="light" data-action="full" aria-label="全螢幕"><i data-icon="expand"></i><span>全螢幕</span></button>
+      </div>
+    </header>
+    <section id="stage" aria-label="題目與手寫白板">
+      <article id="sheet">
+        <div id="exercise"></div>
+        <canvas id="ink" aria-label="在題目或演算區上手寫，使用左右工具列選取畫筆或橡皮擦"></canvas>
+        <div id="rubber" hidden></div>
+      </article>
+    </section>
+    <footer>
+      <div id="palette" aria-label="快速選擇筆色"></div>
+      <div class="pagination">
+        <button data-action="prev" class="light"><i data-icon="prev"></i>上一頁</button>
+        <div id="numbers"></div>
+        <button data-action="next" class="primary">下一頁<i data-icon="next"></i></button>
+      </div>
+      <div class="view-actions">
+        <button data-action="pan" aria-label="拖曳移動" title="拖曳移動" hidden><i data-icon="hand"></i><span>移動</span></button>
+        <button data-action="fit" title="還原大小並置中" aria-label="還原大小並置中"><i data-icon="fit"></i><span>100%</span></button>
+      </div>
+    </footer>
+  </main>
+  <nav class="rail" id="right" aria-label="右側導覽"></nav>
+</div>
+<aside id="tools" aria-label="工具選項" hidden></aside>
+<dialog id="modal" aria-labelledby="dialog-title"></dialog>
+<div role="status" id="status" hidden></div>
+<input type="file" id="open-file" accept=".json,application/json" hidden>
+<noscript>請開啟瀏覽器的 JavaScript，才能使用手寫與換題功能。</noscript>
+<script>
+(() => {
+"use strict";
+// 四上數學第 6 單元。題號採原卷順序，每一頁有自己的筆跡識別碼。
+// 第一至四大題在原卷第 1 頁，第五大題在第 2 頁。
+const sections6 = [
+  {
+    order:"一", kind:"statements", name:"找出適當的敘述", prompt:"找出適當的敘述，在 □ 裡打 ✓。", points:"每題 2 分，共 4 分",
+    questions:[
+      {lines:["245 顆櫻桃，","平分裝成 35 盒。"], art:"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHhtbG5zOnhsaW5rPSJodHRwOi8vd3d3LnczLm9yZy8xOTk5L3hsaW5rIiB2aWV3Qm94PSIwIDAgMTgwIDEzMCI+CiAgPHRpdGxlPuaru+ahgzwvdGl0bGU+CiAgPGRlZnM+CiAgICA8cmFkaWFsR3JhZGllbnQgaWQ9InNraW4iIGN4PSIuMzIiIGN5PSIuMjIiIHI9Ii44Ij4KICAgICAgPHN0b3Agc3RvcC1jb2xvcj0iI2ZmODI2MiIvPjxzdG9wIG9mZnNldD0iLjM0IiBzdG9wLWNvbG9yPSIjZmY0NTQyIi8+PHN0b3Agb2Zmc2V0PSIuNzMiIHN0b3AtY29sb3I9IiNlZDFlMzYiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNjNTBjMzciLz4KICAgIDwvcmFkaWFsR3JhZGllbnQ+CiAgICA8bGluZWFyR3JhZGllbnQgaWQ9ImxlYWYiIHgyPSIuMTUiIHkyPSIxIj4KICAgICAgPHN0b3Agc3RvcC1jb2xvcj0iI2E1ZDg0NCIvPjxzdG9wIG9mZnNldD0iLjYiIHN0b3AtY29sb3I9IiM0NWJkNmEiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMwZTk2NzEiLz4KICAgIDwvbGluZWFyR3JhZGllbnQ+CiAgICA8ZyBpZD0iYmVycnkiPgogICAgICA8cGF0aCBkPSJNMC0yNUMxMC0yOCAxOS0zMCAyNy0yMCA0MS00IDMxIDIxIDE0IDMwIDAgMzctMjEgMzEtMzAgMTUtNDAtNC0zMC0yNy0xMy0yN1EtNi0yNyAwLTI1WiIgZmlsbD0idXJsKCNza2luKSIgc3Ryb2tlPSIjYjQxNDMzIiBzdHJva2Utd2lkdGg9IjEuNzUiLz4KICAgICAgPHBhdGggZD0iTS0yMSAyMFE0IDM3IDI1IDEzQzE2IDMwLTYgMzctMjEgMjAiIGZpbGw9IiNmZjZiNTkiIG9wYWNpdHk9Ii44Ii8+CiAgICAgIDxwYXRoIGQ9Ik0tMTEtMjFRLTEtMjIgMTEtMjBRMy0xMi0xMS0yMSIgZmlsbD0iI2FmMTcyYiIgb3BhY2l0eT0iLjc4Ii8+CiAgICAgIDxwYXRoIGQ9Ik0tMjctNUMtMjctMTItMjItMTgtMTYtMThRLTExLTE3LTE0LTEzTC0yMi00US0yNi0xLTI3LTUiIGZpbGw9IiNmZmYzZDciLz4KICAgICAgPGNpcmNsZSBjeD0iLTI2IiBjeT0iMi41IiByPSIyLjQ1IiBmaWxsPSIjZmZkNWMzIi8+CiAgICAgIDxwYXRoIGQ9Ik0xOC0yMVEyNS0xOCAyNi0xMiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmY5YzdkIiBzdHJva2Utd2lkdGg9IjIuNCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+CiAgICA8L2c+CiAgICA8ZyBpZD0iYmxhZGUiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPgogICAgICA8cGF0aCBkPSJNMCAwQy0xOS0yNC00NS0xNi02NSA3LTQ3IDQtMjMgMjYgMCAwWiIgZmlsbD0idXJsKCNsZWFmKSIgc3Ryb2tlPSIjMTU3NDUwIiBzdHJva2Utd2lkdGg9IjEuNiIvPgogICAgICA8cGF0aCBkPSJNLTEgMFEtMjgtNy02MCA1Qy00NCA0LTE5IDI0LTEgMFoiIGZpbGw9IiMxMTc5NWEiIG9wYWNpdHk9Ii43NCIvPgogICAgICA8cGF0aCBkPSJNMCAwUS0yMi02LTUzIDNNLTMyLTFsLTExIDlNLTE3LTJsLTEzLTkiIHN0cm9rZT0iI2M1ZWU3YiIgc3Ryb2tlLXdpZHRoPSIxLjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgZmlsbD0ibm9uZSIvPgogICAgPC9nPgogICAgPHBhdGggaWQ9InN0YXIiIGQ9Ik0wLTEwUTEtMiA4IDAgMSAxIDAgMTAtMSAyLTggMC0xLTIgMC0xMFoiLz4KICA8L2RlZnM+CiAgPGVsbGlwc2UgY3g9IjkwIiBjeT0iMTE1IiByeD0iNzciIHJ5PSI5IiBmaWxsPSIjZjJlN2Q0Ii8+CiAgPGVsbGlwc2UgY3g9IjEwNSIgY3k9IjExNiIgcng9IjQ0IiByeT0iNSIgZmlsbD0iI2U5ZDViNiIvPgogIDx1c2UgeGxpbms6aHJlZj0iI2JlcnJ5IiB0cmFuc2Zvcm09InRyYW5zbGF0ZSg2MCA3Nykgcm90YXRlKDE1KSIvPgogIDxwYXRoIGQ9Ik04OSA2MlExMDAgNzUgOTMgOTZMODcgMTAwUTc5IDgxIDg5IDYyIiBmaWxsPSIjOWIxNDI3IiBvcGFjaXR5PSIuNDIiLz4KICA8dXNlIHhsaW5rOmhyZWY9IiNiZXJyeSIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMTE1IDg0KSByb3RhdGUoLTEzKSBzY2FsZSgxLjA4KSIvPgogIDxnIGZpbGw9Im5vbmUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCI+CiAgICA8cGF0aCBkPSJNNjUgNTdRODYgNDIgOTkgMTBNMTEwIDYyUTExMCAzNSA5NyAxNSIgc3Ryb2tlPSIjM2Q2MzI5IiBzdHJva2Utd2lkdGg9IjUuNCIvPgogICAgPHBhdGggZD0iTTY1IDU2UTg2IDQxIDk5IDEwTTEwOSA2MlExMDkgMzUgOTYgMTUiIHN0cm9rZT0iIzllYjYzNyIgc3Ryb2tlLXdpZHRoPSIyLjQiLz4KICAgIDxwYXRoIGQ9Ik05NyAxNEwxMDAgNyIgc3Ryb2tlPSIjNzU1MTI3IiBzdHJva2Utd2lkdGg9IjYiLz4KICAgIDxwYXRoIGQ9Ik05NiAxNkw5OSA4IiBzdHJva2U9IiNjZTk2M2MiIHN0cm9rZS13aWR0aD0iMiIvPgogIDwvZz4KICA8dXNlIHhsaW5rOmhyZWY9IiNibGFkZSIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoOTUgMjApIHJvdGF0ZSgtNCkiLz4KICA8dXNlIHhsaW5rOmhyZWY9IiNibGFkZSIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoOTkgMTgpIHJvdGF0ZSgxNSkgc2NhbGUoLS44IC43OSkiLz4KICA8dXNlIHhsaW5rOmhyZWY9IiNzdGFyIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgyMCA0Nikgcm90YXRlKDEwKSIgZmlsbD0iI2ZmYmQyMyIvPgogIDx1c2UgeGxpbms6aHJlZj0iI3N0YXIiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDE1NyA1MSkgc2NhbGUoLjg4KSByb3RhdGUoLTkpIiBmaWxsPSIjZmZjMzMzIi8+CiAgPHVzZSB4bGluazpocmVmPSIjc3RhciIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMTY0IDkwKSBzY2FsZSguNjQpIHJvdGF0ZSg5KSIgZmlsbD0iIzY0Yzc5ZiIvPgogIDxjaXJjbGUgY3g9IjE2OCIgY3k9IjYxIiByPSIyLjIiIGZpbGw9IiNmZmNiNDQiLz4KICA8Y2lyY2xlIGN4PSIxNSIgY3k9Ijk0IiByPSIyLjIiIGZpbGw9IiM2NGM3OWYiLz4KPC9zdmc+Cg==", options:["一盒有 7 顆","一盒有 9 顆"], correct:[0]},
+      {lines:["96 片餅乾，","每 12 片裝成一包。"], art:"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHhtbG5zOnhsaW5rPSJodHRwOi8vd3d3LnczLm9yZy8xOTk5L3hsaW5rIiB2aWV3Qm94PSIwIDAgMTgwIDEzMCI+CiAgPHRpdGxlPuW3p+WFi+WKm+ixhumkheS5vjwvdGl0bGU+CiAgPGRlZnM+CiAgICA8cmFkaWFsR3JhZGllbnQgaWQ9ImRvdWdoIiBjeD0iLjM2IiBjeT0iLjM0IiByPSIuNyI+CiAgICAgIDxzdG9wIHN0b3AtY29sb3I9IiNmZmU1OWIiLz48c3RvcCBvZmZzZXQ9Ii42IiBzdG9wLWNvbG9yPSIjZmZjYTY4Ii8+PHN0b3Agb2Zmc2V0PSIuODgiIHN0b3AtY29sb3I9IiNmMWEyM2YiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNlNThhMzAiLz4KICAgIDwvcmFkaWFsR3JhZGllbnQ+CiAgICA8bGluZWFyR3JhZGllbnQgaWQ9ImNoaXAiIHgyPSIuMzUiIHkyPSIxIj4KICAgICAgPHN0b3Agc3RvcC1jb2xvcj0iIzlmNTYyYSIvPjxzdG9wIG9mZnNldD0iLjciIHN0b3AtY29sb3I9IiM2YjMwMWMiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiM0ZTIzMTgiLz4KICAgIDwvbGluZWFyR3JhZGllbnQ+CiAgICA8ZyBpZD0iZHJvcCI+CiAgICAgIDxwYXRoIGQ9Ik0tNSAzUS02IDAtMi01QzAtNyAyLTUgNC0zUTggMiA0IDRDMSA2LTQgNi01IDNaIiBmaWxsPSJ1cmwoI2NoaXApIiBzdHJva2U9IiM3MDM2MTgiIHN0cm9rZS13aWR0aD0iMSIvPgogICAgICA8cGF0aCBkPSJNLTMgMFEtMS01IDEtMyIgc3Ryb2tlPSIjZDA4YzU4IiBzdHJva2Utd2lkdGg9IjEuNCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBmaWxsPSJub25lIi8+CiAgICA8L2c+CiAgICA8cGF0aCBpZD0id2hvbGUiIGQ9Ik0yMCA2NkMxNiA0NiAzNCAyMyA1OCAyMSA3MyAxOSA5MCAyOSA5NiA0MiAxMDQgNTQgMTAxIDc2IDkwIDg3IDc0IDEwNCA1MCAxMDUgMzQgOTJRMjIgODMgMjAgNjZaIi8+CiAgICA8cGF0aCBpZD0iYml0ZSIgZD0iTTczIDg0QzY4IDYzIDgzIDM2IDEwOCAzM1ExMTIgMzMgMTE3IDMzQzExMyA0MiAxMTkgNDkgMTI4IDQ4IDEyNSA1NyAxMzQgNjQgMTQzIDYwUTE0NSA2OCAxNTYgNjlDMTYwIDkwIDE0MSAxMTEgMTI1IDExNCA5OSAxMjEgNzkgMTA4IDczIDg0WiIvPgogICAgPHBhdGggaWQ9InN0YXIiIGQ9Ik0wLTEwUTEtMiA4IDAgMSAxIDAgMTAtMSAyLTggMC0xLTIgMC0xMFoiLz4KICAgIDxnIGlkPSJjcnVtYnMiIGZpbGw9IiNkODg0MmMiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCI+CiAgICAgIDxjaXJjbGUgY3g9IjAiIGN5PSIwIiByPSIxLjYiLz48Y2lyY2xlIGN4PSI0IiBjeT0iMyIgcj0iMS4yIi8+PGNpcmNsZSBjeD0iNiIgY3k9Ii0yIiByPSIxIi8+CiAgICA8L2c+CiAgPC9kZWZzPgogIDxlbGxpcHNlIGN4PSI5MCIgY3k9IjExNCIgcng9IjgwIiByeT0iMTAiIGZpbGw9IiNmM2U3ZDEiLz4KICA8ZWxsaXBzZSBjeD0iMTA2IiBjeT0iMTE2IiByeD0iNDEiIHJ5PSI2IiBmaWxsPSIjZWFkNWIyIi8+CiAgPGcgc3Ryb2tlLXdpZHRoPSIxLjg1IiBzdHJva2U9IiNhNTRlMjQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPgogICAgPHVzZSB4bGluazpocmVmPSIjd2hvbGUiIHk9IjkiIGZpbGw9IiNjYzcyMzEiLz4KICAgIDx1c2UgeGxpbms6aHJlZj0iI3dob2xlIiBmaWxsPSJ1cmwoI2RvdWdoKSIvPgogIDwvZz4KICA8cGF0aCBkPSJNMjkgNDRRNDAgMjYgNTkgMjYiIHN0cm9rZT0iI2ZmZWRhNiIgc3Ryb2tlLXdpZHRoPSIzLjYiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgZmlsbD0ibm9uZSIvPgogIDx1c2UgeGxpbms6aHJlZj0iI2Ryb3AiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDQ4IDM4KSByb3RhdGUoLTEzKSBzY2FsZSguOTMpIi8+CiAgPHVzZSB4bGluazpocmVmPSIjZHJvcCIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMzMgNjMpIHJvdGF0ZSgtMTcpIHNjYWxlKC44NikiLz4KICA8dXNlIHhsaW5rOmhyZWY9IiNkcm9wIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSg3NCAzOCkgcm90YXRlKDQwKSIvPgogIDx1c2UgeGxpbms6aHJlZj0iI2Ryb3AiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDU4IDU5KSByb3RhdGUoNjApIHNjYWxlKDEuMikiLz4KICA8dXNlIHhsaW5rOmhyZWY9IiNkcm9wIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSg1MCA4NSkgcm90YXRlKDIzKSBzY2FsZSguOTQpIi8+CiAgPHVzZSB4bGluazpocmVmPSIjZHJvcCIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoNzcgNzMpIHJvdGF0ZSg0MCkgc2NhbGUoLjg1KSIvPgogIDx1c2UgeGxpbms6aHJlZj0iI2NydW1icyIgeD0iNTMiIHk9IjcyIi8+PHVzZSB4bGluazpocmVmPSIjY3J1bWJzIiB4PSI2MCIgeT0iMzkiLz48dXNlIHhsaW5rOmhyZWY9IiNjcnVtYnMiIHg9IjM0IiB5PSI0OSIvPgogIDxwYXRoIGQ9Ik04NSA0MlE1OCA2MSA3MCAxMDFMNzYgMTAwIDk1IDUyWiIgZmlsbD0iI2FhNGIyMCIgb3BhY2l0eT0iLjI2Ii8+CiAgPGcgc3Ryb2tlLXdpZHRoPSIxLjg1IiBzdHJva2U9IiNhNTRlMjQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPgogICAgPHVzZSB4bGluazpocmVmPSIjYml0ZSIgeT0iNiIgZmlsbD0iI2M4NzAyYyIvPgogICAgPHVzZSB4bGluazpocmVmPSIjYml0ZSIgZmlsbD0idXJsKCNkb3VnaCkiLz4KICA8L2c+CiAgPHBhdGggZD0iTTgwIDY1UTg4IDQyIDEwOSAzOE0xMjEgNTFRMTIwIDU3IDEyNiA2MiIgc3Ryb2tlPSIjZmZlZGE2IiBzdHJva2Utd2lkdGg9IjMuNiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBmaWxsPSJub25lIi8+CiAgPHBhdGggZD0iTTc3IDgxbDYtMyA0IDEgNS01TTk3IDQ1bDQgNS0xIDVNMTIzIDExMGwtMi01IDMtNE0xNTAgODFsLTQtMS00IDIiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2UzOTUzNCIgc3Ryb2tlLXdpZHRoPSIxLjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgogIDx1c2UgeGxpbms6aHJlZj0iI2Ryb3AiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDEwNyA0Nykgcm90YXRlKDI5KSBzY2FsZSguODMpIi8+CiAgPHVzZSB4bGluazpocmVmPSIjZHJvcCIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoOTAgNjUpIHJvdGF0ZSgtMjEpIHNjYWxlKC45NikiLz4KICA8dXNlIHhsaW5rOmhyZWY9IiNkcm9wIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgxMTYgNzMpIHJvdGF0ZSgxMTMpIHNjYWxlKDEuMjMpIi8+CiAgPHVzZSB4bGluazpocmVmPSIjZHJvcCIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMTQwIDczKSByb3RhdGUoNDApIHNjYWxlKC44KSIvPgogIDx1c2UgeGxpbms6aHJlZj0iI2Ryb3AiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDk1IDkxKSByb3RhdGUoLTYwKSIvPgogIDx1c2UgeGxpbms6aHJlZj0iI2Ryb3AiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDEzMSA5NSkgcm90YXRlKC02KSBzY2FsZSgxLjAyKSIvPgogIDx1c2UgeGxpbms6aHJlZj0iI2Ryb3AiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDExMSAxMDEpIHJvdGF0ZSgyMCkgc2NhbGUoLjcxKSIvPgogIDx1c2UgeGxpbms6aHJlZj0iI2NydW1icyIgeD0iMTA5IiB5PSI2MSIvPjx1c2UgeGxpbms6aHJlZj0iI2NydW1icyIgeD0iOTUiIHk9Ijc5Ii8+CiAgPHVzZSB4bGluazpocmVmPSIjY3J1bWJzIiB4PSIxMTUiIHk9IjkwIi8+PHVzZSB4bGluazpocmVmPSIjY3J1bWJzIiB4PSIxMzEiIHk9IjgxIi8+CiAgPGcgZmlsbD0iI2Y5YzI1YyIgc3Ryb2tlPSIjYmM2NzI4IiBzdHJva2Utd2lkdGg9IjEuNCI+CiAgICA8cGF0aCBkPSJNMTM1IDM5cTctNyA4IDB0LTggMFoiLz48cGF0aCBkPSJNMTUyIDUzcTYtNiA3LTF0LTcgMVoiLz48Y2lyY2xlIGN4PSIxMjciIGN5PSIyOSIgcj0iMi4zIi8+CiAgPC9nPgogIDx1c2UgeGxpbms6aHJlZj0iI3N0YXIiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDE5IDI5KSByb3RhdGUoOSkiIGZpbGw9IiNmZmJmMjQiLz4KICA8dXNlIHhsaW5rOmhyZWY9IiNzdGFyIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgxMDIgMTUpIHNjYWxlKC43Mikgcm90YXRlKC0xMikiIGZpbGw9IiM2MGM5YTMiLz4KICA8dXNlIHhsaW5rOmhyZWY9IiNzdGFyIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgxNjAgMjQpIHNjYWxlKC45Mykgcm90YXRlKC04KSIgZmlsbD0iI2ZmYmQyYiIvPgogIDxjaXJjbGUgY3g9IjE0OCIgY3k9IjE0IiByPSIyLjEiIGZpbGw9IiNmZmNiNDQiLz4KICA8Y2lyY2xlIGN4PSIxMyIgY3k9Ijg2IiByPSIyLjQiIGZpbGw9IiM2MGM5YTMiLz4KPC9zdmc+Cg==", options:["可以裝滿 6 包","可以裝滿 8 包"], correct:[1]}
+    ]
+  },
+  {
+    order:"二", kind:"match", name:"連連看", prompt:"連連看。", points:"每條線 2 分，共 16 分",
+    quotients:[9,6,4,8], remainders:[0,12,2,3],
+    questions:[
+      {a:180,b:30,q:6,r:0}, {a:180,b:42,q:4,r:12},
+      {a:443,b:49,q:9,r:2}, {a:443,b:55,q:8,r:3}
+    ]
+  },
+  {
+    order:"三", kind:"equivalent", name:"找出正確的答案", prompt:"找出正確的答案，在 □ 裡打 ✓。", points:"每題 3 分，共 12 分",
+    questions:[
+      {exp:"2100 ÷ 300",options:["2100 ÷ 3","210 ÷ 30","21 ÷ 3"],correct:[1,2]},
+      {exp:"4000 ÷ 500",options:["4000 ÷ 50","400 ÷ 50","40 ÷ 5"],correct:[1,2]},
+      {exp:"6000 ÷ 150",options:["6000 ÷ 15","600 ÷ 15","60 ÷ 15"],correct:[1]},
+      {exp:"8000 ÷ 40",options:["8000 ÷ 4","800 ÷ 40","800 ÷ 4"],correct:[2]}
+    ]
+  },
+  {
+    order:"四", kind:"division", name:"寫成直式算算看", prompt:"寫成直式算算看。", points:"每題 3 分，共 36 分",
+    // 第 1 題原卷只列商。第 6、7、11 題保留手寫補上的餘數 0。
+    questions:[
+      {a:6120,b:4,q:1530,r:0,omitZero:true}, {a:2867,b:7,q:409,r:4},
+      {a:82,b:23,q:3,r:13}, {a:98,b:10,q:9,r:8},
+      {a:878,b:41,q:21,r:17}, {a:414,b:18,q:23,r:0},
+      {a:9730,b:7,q:1390,r:0}, {a:3197,b:20,q:159,r:17},
+      {a:615,b:23,q:26,r:17}, {a:87,b:17,q:5,r:2},
+      {a:688,b:172,q:4,r:0}, {a:6055,b:603,q:10,r:25}
+    ]
+  },
+  {
+    order:"五", kind:"stories", name:"寫出算式做做看", prompt:"寫出算式做做看。", points:"每題 4 分，共 32 分", note:"做法僅供參考",
+    questions:[
+      {lines:["勇氣童軍團有 2015 人，每 6 人","一組進行童軍分組活動，最多","可以分成幾組？剩下幾人？"], underline:"勇氣童軍團",
+       a:2015,b:6,q:335,r:5,units:["組","人"]},
+      {lines:["一束花賣 70 元，","吳老師身上共有 577 元，","最多可以買幾束花？剩下幾元？"], underline:"吳",
+       a:577,b:70,q:8,r:17,units:["束","元"]},
+      {lines:["賣場促銷活動，巧克力牛乳大特價，","爸爸拿了 6 瓶去結帳，共付了 336 元，","一瓶巧克力牛乳特價多少元？"],
+       a:336,b:6,q:56,r:0,units:["元"]},
+      {lines:["成功公司有 1008 名員工參加員工旅遊，","每 36 人坐滿一臺遊覽車，最多可以","坐滿幾臺遊覽車？剩下幾人？"], underline:"成功公司",
+       a:1008,b:36,q:28,r:0,units:["臺","人"]},
+      {lines:["小彬把 1970 毫升的奶茶，","每 320 毫升裝成一瓶，最多可以","裝幾瓶？剩下幾毫升？"], underline:"小彬",
+       a:1970,b:320,q:6,r:50,units:["瓶","毫升"]},
+      {lines:["阿凱將 2748 顆糖果平分成","300 包，每包有幾顆？","剩下幾顆？"], underline:"阿凱",
+       a:2748,b:300,q:9,r:48,units:["顆","顆"]},
+      {lines:["開心農場這星期採收 914 顆柳丁，","每 120 顆裝成一箱，最多可以","裝成幾箱？剩下幾顆？"], underline:"開心農場",
+       a:914,b:120,q:7,r:74,units:["箱","顆"]},
+      // 依卷上兩種「正」的直式。簡化式第一次減 75，商的個位補 0。
+      {lines:["咖啡粉有 7500 公克，每 150 公克","裝成 1 包，最多可以裝成幾包？","還剩下幾公克？"],
+       a:7500,b:150,q:50,r:0,units:["包","公克"],alternate:{a:750,b:15,q:50,r:0}}
+    ]
+  }
+];
+
+function makeCourse(id,unit,title,sections) {
+  const items = [];
+  sections.forEach((section,s) => {
+    const count = section.questions.length;
+    const step = section.kind === "match" ? count : 2;
+    for(let i=0; i<count; i+=step) {
+      const last = Math.min(count,i+step);
+      items.push({
+        id:`s${s+1}-q${i+1}-${last}`, section, start:i+1,
+        range:section.kind==="match" ? "全題" : `${i+1}–${last}`,
+        questions:section.questions.slice(i,last)
+      });
+    }
+  });
+  // The key is a separate writing surface, not a sixth exercise or a second copy of the questions.
+  items.push({id:"summary", section:{kind:"summary",name:"全卷簡答"}, sections, questions:[]});
+  return {id,unit,title,sections,items};
+}
+const courses = [makeCourse("g4a-06-division","第 6 單元","除法",sections6)];
+const clearButton = () => `<button class="clear" data-action="clear">${icon("trash")}清除筆跡</button>`;
+const num = i => `<span class="question-number">${i}</span>`;
+const marked = s => s.replace(/(\d+)/g,"<b>$1</b>");
+const result = p => p.omitZero ? String(p.q) : `${p.q} ⋯ ${p.r}`;
+
+// Reconstruct the compact Taiwanese long division used on the sheet. Keep zero
+// places in the quotient, but bring down the next digit without writing a ×0 row.
+function divisionSteps({a,b,q}) {
+  const digits = String(a);
+  const quotient = String(q);
+  const rows = [];
+  let partial = 0;
+  for (let i=0;i<digits.length;i++) {
+    partial = partial*10 + Number(digits[i]);
+    const place = i-(digits.length-quotient.length);
+    if (place<0 || quotient[place]==="0") continue;
+    if (rows.length) rows.push({value:partial,end:i});
+    const product = Number(quotient[place])*b;
+    rows.push({value:product,end:i,bar:true});
+    partial -= product;
+  }
+  rows.push({value:partial,end:digits.length-1});
+  return rows;
+}
+
+function longDivision(p) {
+  const rows = divisionSteps(p);
+  const count = String(p.a).length;
+  const left = String(p.b).length*30 + 30;
+  const width = left + count*35 + 8;
+  const h = (2+rows.length)*46+6;
+  const at = (v,end,row) => Array.from(String(v),(digit,i)=>{
+    const x = left+17.5+(end+1-String(v).length+i)*35;
+    return `<text x="${x}" y="${row*46+35}">${digit}</text>`;
+  }).join("");
+  const work = rows.map(({value,end,bar},i) =>
+    `<g>${at(value,end,i+2)}${bar ? `<path d="M${left-6} ${46*(i+3)} H${width-3}"/>`:""}</g>`).join("");
+  return `<svg class="long-division" role="img" aria-label="${p.a} 除以 ${p.b}，商 ${p.q}，餘 ${p.r}" viewBox="0 0 ${width} ${h}" style="--natural-width:${width}px;--natural-height:${h}px">
+    <g>${at(p.q,count-1,0)}</g><text class="divisor" x="${left-23}" y="81">${p.b}</text>
+    <path d="M${width-3} 46 H${left-13} q12 20 -3 47"/>
+    <g>${at(p.a,count-1,1)}</g>${work}</svg>`;
+}
+
+function choicePage(page) {
+  return `<div class="paired choice-columns">${page.questions.map((p,i)=>{
+    const label = p.lines ? marked(p.lines.join("<br>")) : `<b>${p.exp}</b> 和下列<br>哪些算式的商一樣？`;
+    return `<section class="panel">
+      <div class="choice-lead">${num(page.start+i)}<h2>${label}</h2>${p.art?`<img src="${p.art}" alt="">`:""}</div>
+      <div class="options">${p.options.map((option,j)=>`<div><span class="tick">${p.correct.includes(j)?`<span class="solution">${icon("check")}</span>`:""}</span>${option}</div>`).join("")}</div>
+      <div class="work dots"><span class="work-label">${icon("work")}演算區</span></div>
+    </section>`;
+  }).join("")}</div>`;
+}
+
+function matchingPage({questions,section}) {
+  const column = (name,cls,values) =>
+    `<div class="match-col ${cls}"><strong>${name}</strong>${values.map(v=>`<div>${v}</div>`).join("")}</div>`;
+  const paths = (targets) => `<div class="paths"><svg class="solution" aria-label="連線解答" viewBox="0 0 100 400" preserveAspectRatio="none">
+    ${targets.map((to,i) => `<line x1="0" x2="100" y1="${i*100+50}" y2="${to*100+50}" vector-effect="non-scaling-stroke"/>`).join("")}</svg></div>`;
+  const left = questions.map((p,i)=>`${num(i+1)}${p.a} ÷ ${p.b}`);
+  return `<div class="match dots">
+    ${column("除法算式","expressions",left)}
+    ${paths(questions.map(p=>section.quotients.indexOf(p.q)))}
+    ${column("商","quotients",section.quotients)}
+    ${paths(section.quotients.map(q=>section.remainders.indexOf(questions.find(p=>p.q===q).r)))}
+    ${column("餘數","remainders",section.remainders)}
+  </div>`;
+}
+
+function divisionPage(page) {
+  return `<div class="paired calculation">${page.questions.map((p,i)=>`<section class="panel">
+    <div class="sum">${num(page.start+i)}<span>${p.a} ÷ ${p.b} ＝</span><span class="blank"><span class="solution">${result(p)}</span></span></div>
+    <div class="working dots"><div class="solution division-space">${longDivision(p)}</div></div>
+  </section>`).join("")}</div>`;
+}
+function storyPanel(p,n) {
+  const lines = p.lines.map(line => {
+    let text = marked(line);
+    if (p.underline) text=text.replace(p.underline,`<u>${p.underline}</u>`);
+    return `<span>${text}</span>`;
+  });
+  const fields = p.units.map((unit,i)=>`<span class="answer-field">${p.units.length>1? (i?"②":"①"):""}<span class="blank"><span class="solution">${i?p.r:p.q} ${unit}</span></span></span>`);
+  return `<section class="panel">
+    <div class="story-lead">${num(n)}<h2>${lines.join("")}</h2></div>
+    <div class="working dots">
+      <div class="formula solution">${p.a} ÷ ${p.b} ＝ ${result(p)}</div>
+      <div class="solution division-space">${longDivision(p)}${p.alternate?`<span class="or">或</span>${longDivision(p.alternate)}`:""}</div>
+    </div>
+    <div class="answer-row"><span class="label-answer">答</span>${fields.join("")}</div>
+  </section>`;
+}
+
+function shortAnswer(kind,p) {
+  switch (kind) {
+    case "statements": case "equivalent":
+      return p.correct.map(i=>p.options[i]).join("、");
+    case "match": return `商 ${p.q}　餘 ${p.r}`;
+    case "division": return result(p);
+    case "stories": return p.units.map((u,i)=>(i?p.r:p.q)+u).join("、");
+    default: throw Error("缺少簡答格式："+kind);
+  }
+}
+function summaryPage(sections) {
+  const names={statements:"勾選",match:"連線",equivalent:"同商",division:"直式",stories:"應用"};
+  return `<div class="answer-key" aria-label="全卷簡答">${sections.map(s=>
+    `<section class="key-row key-${s.kind}">
+      <h2>${s.order}、${names[s.kind]}</h2>
+      <ol>${s.questions.map((p,i)=>
+        `<li><span class="key-number">${String.fromCodePoint(0x2460+i)}</span><span class="solution">${shortAnswer(s.kind,p)}</span></li>`
+      ).join("")}</ol>
+    </section>`
+  ).join("")}</div>`;
+}
+function exerciseHTML(page) {
+  const {section:s} = page;
+  let content;
+  switch(s.kind) {
+    case "summary": return summaryPage(page.sections);
+    case "statements": case "equivalent": content = choicePage(page);break;
+    case "match": content = matchingPage(page);break;
+    case "division": content = divisionPage(page);break;
+    case "stories": content = `<div class="paired stories${page.questions.some(p=>divisionSteps(p).length>5)?" extended":""}">${page.questions.map((p,i)=>storyPanel(p,page.start+i)).join("")}</div>`;break;
+  }
+  return `<div class="brief"><span class="section-no">第${s.order}大題</span><h1>${s.prompt}</h1>${s.note?`<span class="method-note">${s.note}</span>`:""}<span class="points">${s.points}</span>${clearButton()}</div>${content}`;
+}
+
+// Inline line icons keep both rails available without a network or icon font.
+const symbols = {
+  home: '<path d="M2.6 10.7 11 3.55a1.56 1.56 0 0 1 2 0l8.4 7.15M5 9.1V19a1.7 1.7 0 0 0 1.7 1.7H10v-6.4h4v6.4h3.3A1.7 1.7 0 0 0 19 19V9.1"/>',
+  book: '<path d="M12 6.6C9 4.6 6.2 4.2 2.5 4.8v14c3.6-.7 6.6-.3 9.5 1.4 2.9-1.7 5.9-2.1 9.5-1.4v-14c-3.7-.6-6.5-.2-9.5 1.8v13.6"/>',
+  pen: '<path d="m3.1 20.9 1.35-5.5L16.35 3.5a2 2 0 0 1 2.82 0l1.33 1.33a2 2 0 0 1 0 2.82L8.6 19.55zM14.3 5.55l4.15 4.15M4.45 15.4l4.15 4.15"/>',
+  erase: '<path d="m2.9 13.5 10.3-10a2.2 2.2 0 0 1 3.05 0l4.4 4.55a2.2 2.2 0 0 1-.05 3.1L11 20.5H7l-4.1-4a2.1 2.1 0 0 1 0-3ZM8 8.65l7.45 7.55M10.5 20.5h10.8"/>',
+  show: '<path d="M1.6 12C4.5 6.8 8.3 4.8 12 4.8S19.5 6.8 22.4 12C19.5 17.2 15.7 19.2 12 19.2S4.5 17.2 1.6 12Z"/><circle cx="12" cy="12" r="3.3"/>',
+  hide: '<path d="m3 3 18 18M10 5c5-1 9.6 2 12.4 7a18 18 0 0 1-3.1 4M6.2 6.7A18.7 18.7 0 0 0 1.6 12C5 18 10 20.9 16.6 18M9.6 9.6a3.3 3.3 0 0 0 4.8 4.8"/>',
+  plus: '<circle cx="10.3" cy="10.3" r="7.2"/><path d="m15.6 15.6 5.2 5.2m-13.7-10.5h6.4M10.3 7.1v6.4"/>',
+  minus:'<circle cx="10.3" cy="10.3" r="7.2"/><path d="m15.6 15.6 5.2 5.2m-13.7-10.5h6.4"/>',
+  undo:'<path d="M9 4.5 3 10l6 5.6M3 10h11.1c4.9 0 6.9 3.1 6.9 8.6"/>',
+  redo:'<path d="m15 4.5 6 5.5-6 5.6M21 10H9.9C5 10 3 13.1 3 18.6"/>',
+  save:'<path d="M5.3 3h10.8L21 7.9v10.8a2.3 2.3 0 0 1-2.3 2.3H5.3A2.3 2.3 0 0 1 3 18.7V5.3A2.3 2.3 0 0 1 5.3 3Zm2.1 0v6h8.2V3M7 21v-7.5h10V21"/>',
+  fit:'<path d="M3 8V4h4m10 0h4v4m0 8v4h-4M7 20H3v-4"/><rect x="7" y="8" width="10" height="8" rx="1"/>',
+  expand:'<path d="M3.5 9V3.5H9m6 0h5.5V9m0 6v5.5H15m-6 0H3.5V15"/>',
+  shrink:'<path d="M9 3.5V9H3.5m17 0H15V3.5m0 17V15h5.5M3.5 15H9v5.5"/>',
+  grid:'<rect x="3" y="3" width="7" height="7" rx="1.4"/><rect x="14" y="3" width="7" height="7" rx="1.4"/><rect x="3" y="14" width="7" height="7" rx="1.4"/><rect x="14" y="14" width="7" height="7" rx="1.4"/>',
+  close:'<path d="m6 6 12 12M18 6 6 18"/>',
+  prev:'<path d="m15 5-7 7 7 7"/>', next:'<path d="m9 5 7 7-7 7"/>',
+  check:'<path d="m4 12 5.4 5.4 10.5-11"/>',
+  work:'<path d="M12 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-6M9 15l.7-3.6L18 3.1a1.4 1.4 0 0 1 2 0l1 1a1.4 1.4 0 0 1 0 2l-8.3 8.3Z"/>',
+  trash:'<path d="M3 6h18M9 6V3h6v3M5.5 6l.9 13c.1 1.2.8 2 2 2h7.2c1.2 0 1.9-.8 2-2l.9-13M10 10v6.7M14 10v6.7"/>',
+  down:'<path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/>',
+  up:'<path d="M12 15V3M7 8l5-5 5 5M4 16v4h16v-4"/>',
+  hand:'<path d="M5.5 13.1V6a1.55 1.55 0 0 1 3.1 0v5-7a1.6 1.6 0 0 1 3.2 0v7-6a1.6 1.6 0 0 1 3.2 0v6.5V8a1.6 1.6 0 0 1 3.2 0v5.5l1.2-1.7a1.7 1.7 0 0 1 2.8 2L18 20a5.8 5.8 0 0 1-4.3 2h-3.4c-2.6 0-4.2-1.6-5.4-4L2 12.7a1.55 1.55 0 0 1 2.6-1.6Z"/>'
+};
+const icon = name => `<svg aria-hidden="true" class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${symbols[name]}</svg>`;
+
+const PEN_COLORS = [
+  {label: "紅", value: "#dc3838"}, {label: "藍", value: "#2369dc"}, {label: "黑", value: "#1e2936"}
+];
+const ERASER_WIDTHS = [22, 46, 84];
+const PEN_WIDTHS = [3, 5, 9];
+const PAPER_W = 1280;
+const MIN_H = 610, MAX_H = 1900;
+const FORMAT = "math-review-v1";
+function blankPage() {
+  return {height: null, actions: [], redo: []};
+}
+function packPage(page) {
+  const start = page.actions.findLastIndex(op => op.mode === "clear") + 1;
+  const actions = page.actions.slice(start);
+  return {height: actions.length ? page.height : null, actions};
+}
+function unpackPage(raw) {
+  if (!raw || !Array.isArray(raw.actions) || raw.actions.length > 30000) throw Error("筆跡資料有誤");
+  const result = blankPage();
+  if (!raw.actions.length) return result;
+  const height = raw.height;
+  if (!Number.isFinite(height) || height < MIN_H || height > MAX_H) throw Error("頁面尺寸有誤");
+  result.height = height;
+  for(const op of raw.actions) {
+    const {mode, color, width, points} = op;
+    if (!(mode === "pen" && PEN_WIDTHS.includes(width) || mode === "erase" && ERASER_WIDTHS.includes(width))
+        || !PEN_COLORS.some(c => c.value === color) || !Array.isArray(points) || !points.length || points.length%2
+        || !points.every(v => Number.isFinite(v) && Math.abs(v) <= 10000)) throw Error("無法辨識筆跡");
+    result.actions.push({mode, color, width, points});
+  }
+  return result;
+}
+
+class Ink {
+  constructor(canvas, rubber, change, drag, hideTools) {
+    this.canvas = canvas;
+    this.rubber = rubber;
+    this.ctx = canvas.getContext("2d", {alpha:true});
+    this.pen = PEN_COLORS[0].value;
+    this.width = PEN_WIDTHS[1];
+    this.size = ERASER_WIDTHS[1];
+    this.change = change;
+    this.drag = drag;
+    this.page = blankPage();
+    this.setMode("pen");
+    canvas.addEventListener("contextmenu", event => event.preventDefault());
+    canvas.addEventListener("pointerdown", e => {
+      if (this.active || e.button !== 0 || !e.isPrimary) return;
+      hideTools();
+      e.preventDefault();
+      canvas.setPointerCapture(e.pointerId);
+      this.active = {id:e.pointerId, x:e.clientX, y:e.clientY};
+      if (this.mode === "pan") return;
+      const erasing = this.mode === "erase";
+      this.active.op = {mode: this.mode, color:this.pen, width:erasing ? this.size : this.width, points:[]};
+      this.move(e);
+    });
+    canvas.addEventListener("pointermove", e => this.move(e));
+    canvas.addEventListener("pointerleave", () => this.rubber.hidden=true);
+    for (const name of ["pointerup", "pointercancel", "lostpointercapture"]) {
+      canvas.addEventListener(name, e => {
+        if (this.active?.id !== e.pointerId) return;
+        if (name === "pointerup") this.move(e);
+        this.finish();
+      });
+    }
+  }
+  setMode(mode) {
+    this.finish();
+    this.mode = mode;
+    this.rubber.hidden = true;
+    this.canvas.dataset.mode = mode;
+  }
+  mount(page, height, scale) {
+    this.finish();
+    this.page = page;
+    this.height = height;
+    // The same logical page is used for the question, writing and eraser at every zoom.
+    const ratio = Math.min(3.2, 4096/height, Math.max(1.5, scale * (window.devicePixelRatio || 1)));
+    this.canvas.width = Math.round(PAPER_W * ratio);
+    this.canvas.height = Math.round(height * ratio);
+    this.ctx.setTransform(this.canvas.width/PAPER_W, 0, 0, this.canvas.height/height, 0, 0);
+    this.replay();
+  }
+  move(e) {
+    if (this.active && this.active.id !== e.pointerId) return;
+    if (this.mode === "pan") {
+      if (this.active) {
+        this.drag(e.clientX - this.active.x, e.clientY - this.active.y);
+        this.active.x = e.clientX;
+        this.active.y = e.clientY;
+      }
+      return;
+    }
+    if (!this.active && this.mode === "pen") return;
+    const rect = this.canvas.getBoundingClientRect();
+    const samples = e.getCoalescedEvents?.() || [];
+    const op = this.active?.op;
+    for (const point of samples.length ? samples : [e]) {
+      const x = Math.round((point.clientX - rect.left)*PAPER_W/rect.width*10)/10;
+      const y = Math.round((point.clientY - rect.top)*this.height/rect.height*10)/10;
+      if (this.mode === "erase") {
+        this.rubber.hidden = false;
+        this.rubber.style.cssText = `left:${x}px;top:${y}px;width:${this.size}px;height:${this.size}px`;
+      }
+      if (!op) continue;
+      const pts = op.points;
+      if (pts.length && pts.at(-2) === x && pts.at(-1) === y) continue;
+      pts.push(x,y);
+      this.paint(op, Math.max(0,pts.length-4));
+    }
+  }
+  paint(op, start=0) {
+    const ctx = this.ctx, pts = op.points;
+    ctx.globalCompositeOperation = op.mode === "erase" ? "destination-out" : "source-over";
+    ctx.strokeStyle = ctx.fillStyle = op.color;
+    ctx.lineWidth = op.width;
+    ctx.lineCap = ctx.lineJoin = "round";
+    ctx.beginPath();
+    if (pts.length === 2) {
+      ctx.arc(pts[0], pts[1], op.width/2, 0, Math.PI*2);
+      ctx.fill();
+    } else {
+      ctx.moveTo(pts[start], pts[start+1]);
+      for(let j=start+2; j<pts.length; j+=2) ctx.lineTo(pts[j],pts[j+1]);
+      ctx.stroke();
+    }
+  }
+  finish() {
+    if (!this.active) return;
+    const {op,id} = this.active;
+    this.active = null;
+    if (this.canvas.hasPointerCapture(id)) this.canvas.releasePointerCapture(id);
+    this.rubber.hidden = true;
+    if (op?.points.length && (op.mode === "pen" || this.hasInk())) {
+      this.page.height = this.height;
+      this.page.actions.push(op);
+      this.page.redo.length = 0;
+      this.change();
+    }
+  }
+  hasInk() {
+    const {actions} = this.page;
+    return actions.length > 0 && actions.at(-1).mode !== "clear";
+  }
+  replay() {
+    this.ctx.clearRect(0,0,PAPER_W,this.height);
+    const {actions} = this.page;
+    const start = actions.findLastIndex(op => op.mode === "clear")+1;
+    for (let i=start; i<actions.length; i++) this.paint(actions[i]);
+  }
+  edit(action) {
+    this.finish();
+    const {actions, redo} = this.page;
+    if (action === "clear" && this.hasInk()) {
+      actions.push({mode:"clear"});
+      redo.length = 0;
+    } else if (action === "undo" && actions.length) {
+      redo.push(actions.pop());
+    } else if (action === "redo" && redo.length) {
+      actions.push(redo.pop());
+    } else return;
+    this.replay();
+    this.change();
+  }
+}
+
+const $ = query => document.querySelector(query);
+const all = query => [...document.querySelectorAll(query)];
+const buttons = action => all(`[data-action="${action}"]`);
+const stage = $("#stage"), sheet = $("#sheet"), exercise = $("#exercise");
+const modal = $("#modal"), tools = $("#tools"), status = $("#status");
+const labels = [
+  ["home","home","首頁"], ["list","book","回本課"],
+  ["pen","pen","畫筆"], ["erase","erase","橡皮擦"], ["answer","show","顯示答案"],
+  ["in","plus","放大"], ["out","minus","縮小"], ["undo","undo","上一步"], ["redo","redo","下一步"], ["save","save","存檔"]
+];
+const railHTML = labels.map(([id,symbol,title],i) =>
+  `${[2,5,7,9].includes(i)?'<span class="divider"></span>':''}
+  <button data-action="${id}" ${["pen","erase"].includes(id)?'aria-haspopup="true"':''}>
+    <span class="symbol">${icon(symbol)}</span><span>${title}</span>
+  </button>`).join("");
+all(".rail").forEach(el => el.innerHTML = railHTML);
+all("[data-icon]").forEach(el => el.outerHTML = icon(el.dataset.icon));
+
+let course = courses[0], index = 0, revealed = false, toastTimer;
+const current = () => course.items[index];
+const pages = new Map();
+const dirty = new Set();
+const keyFor = (item) => [FORMAT, course.id, item.id].join(".");
+const zoomLevels = [.75, .9, 1, 1.25, 1.5, 1.75, 2, 2.5, 3];
+let zoom = 1, shiftX = 0, shiftY = 0, scale = 1, height = MIN_H;
+const ink = new Ink($("#ink"), $("#rubber"), inkChanged, pan, closeTools);
+let autoSave, pendingFit;
+function toast(message) {
+  clearTimeout(toastTimer);
+  status.textContent = message;
+  status.hidden = false;
+  toastTimer = setTimeout(() => status.hidden = true, 2200);
+}
+function pageFor(item) {
+  const id = keyFor(item);
+  if (pages.has(id)) return pages.get(id);
+  let page = blankPage();
+  try {
+    const saved = localStorage.getItem(id);
+    if (saved) page = unpackPage(JSON.parse(saved));
+  } catch {
+    toast("無法讀取本機筆跡，可用「存檔」匯入備份。");
+  }
+  pages.set(id,page);
+  return page;
+}
+function writeLocal() {
+  clearTimeout(autoSave);
+  try {
+    for (const id of dirty) {
+      const data = packPage(pages.get(id));
+      if (data.actions.length) localStorage.setItem(id, JSON.stringify(data));
+      else localStorage.removeItem(id);
+      dirty.delete(id);
+    }
+    return true;
+  } catch {
+    return false;
+  }
+}
+function inkChanged() {
+  dirty.add(keyFor(current()));
+  updateControls();
+  clearTimeout(autoSave);
+  autoSave = setTimeout(() => {
+    if (!writeLocal()) toast("本機儲存失敗，請按「存檔」下載筆跡。");
+  }, 260);
+}
+function flush() {
+  ink.finish();
+  if (!writeLocal()) toast("瀏覽器無法儲存，請按「存檔」下載筆跡。");
+}
+window.addEventListener("pagehide", flush);
+document.addEventListener("visibilitychange", () => { if (document.hidden) flush(); });
+
+function updateControls() {
+  const disabled = {
+    undo:!ink.page.actions.length, redo:!ink.page.redo.length,
+    in:zoom === zoomLevels.at(-1), out:zoom === zoomLevels[0],
+    prev:index === 0, next:index === course.items.length-1, clear:!ink.hasInk()
+  };
+  for (const [id, off] of Object.entries(disabled)) {
+    buttons(id).forEach(button => {button.disabled = off;});
+  }
+  for (const mode of ["pen","erase","pan"]) {
+    buttons(mode).forEach(b => b.setAttribute("aria-pressed", ink.mode === mode));
+  }
+  document.documentElement.style.setProperty("--pen", ink.pen);
+  buttons("color").forEach(b => b.setAttribute("aria-pressed", ink.mode === "pen" && b.dataset.color === ink.pen));
+  buttons("pan")[0].hidden = zoom <= 1;
+  buttons("fit")[0].querySelector("span").textContent = Math.round(zoom*100)+"%";
+  buttons("answer").forEach(b => {
+    if (b.getAttribute("aria-pressed") === String(revealed)) return;
+    b.setAttribute("aria-pressed",revealed);
+    b.innerHTML = `<span class="symbol">${icon(revealed?"hide":"show")}</span><span>${revealed?"隱藏答案":"顯示答案"}</span>`;
+  });
+  exercise.classList.toggle("revealed", revealed);
+}
+function pan(x=0,y=0) {
+  const edgeX = Math.max(0, (scale*PAPER_W-stage.clientWidth)/2);
+  const edgeY = Math.max(0, (scale*height-stage.clientHeight)/2);
+  shiftX = Math.max(-edgeX,Math.min(shiftX+x,edgeX));
+  shiftY = Math.max(-edgeY,Math.min(shiftY+y,edgeY));
+  sheet.style.transform = `translate(-50%,-50%) translate(${shiftX}px,${shiftY}px) scale(${scale})`;
+}
+function fit() {
+  ink.finish();
+  const page = pageFor(current());
+  // Keep the page's original geometry once a stroke exists, even on another monitor.
+  height = page.height ?? Math.round(Math.min(MAX_H,Math.max(MIN_H,PAPER_W*stage.clientHeight/stage.clientWidth)));
+  sheet.style.height = height+"px";
+  sheet.classList.toggle("tall", height>1250);
+  // Keep the two story prompts at the same size even if another device has different fonts.
+  const prompts = all(".story-lead h2");
+  if (prompts.length) {
+    prompts.forEach(el=>el.style.removeProperty("font-size"));
+    const factor = Math.min(...prompts.map(el=>el.clientWidth/el.scrollWidth));
+    if (factor<1) {
+      const size = Math.floor(parseFloat(getComputedStyle(prompts[0]).fontSize)*factor*10)/10;
+      prompts.forEach(el=>el.style.fontSize=size+"px");
+    }
+  }
+  scale = zoom * Math.min(stage.clientWidth/PAPER_W,stage.clientHeight/height);
+  ink.mount(page,height,scale);
+  stage.classList.toggle("inset", zoom < 1 || (scale*PAPER_W < stage.clientWidth-2 || scale*height < stage.clientHeight-2));
+  pan();
+}
+function setZoom(n) {
+  ink.finish();
+  const next = n === 0 ? 1 : zoomLevels[zoomLevels.indexOf(zoom)+n];
+  if (!next) return;
+  shiftX *= next/zoom;
+  shiftY *= next/zoom;
+  zoom = next;
+  if (zoom <= 1) {
+    shiftX = shiftY = 0;
+    if (ink.mode === "pan") ink.setMode("pen");
+  }
+  fit();
+  updateControls();
+}
+stage.addEventListener("wheel", e => {
+  if (zoom <= 1 || e.ctrlKey || e.metaKey || ink.active) return;
+  e.preventDefault();
+  pan(-e.deltaX, -e.deltaY);
+}, {passive:false});
+new ResizeObserver(() => {
+  cancelAnimationFrame(pendingFit);
+  pendingFit = requestAnimationFrame(fit);
+}).observe(stage);
+
+function renderQuestion(next, newCourse=course) {
+  if (!newCourse.items[next]) return;
+  flush();
+  closeTools();
+  if (modal.open) modal.close();
+  index = next;
+  course = newCourse;
+  revealed = false;
+  shiftX = shiftY = 0;
+  zoom = 1;
+  if (ink.mode !== "pen") ink.setMode("pen");
+  $("#unit").textContent = course.unit;
+  $("#title").textContent = course.title;
+  $("#progress").textContent = `第 ${index+1} / ${course.items.length} 頁`;
+  const {section} = current();
+  const isKey = section.kind === "summary";
+  $("#app").classList.toggle("key-view",isKey);
+  document.title = `四上數學｜${course.unit} ${course.title}・${isKey ? section.name : "第"+section.order+"大題"}・第 ${index+1} 頁`;
+  exercise.dataset.kind = section.kind;
+  exercise.classList.remove("revealed");
+  exercise.innerHTML = exerciseHTML(current());
+  const start = Math.max(0,Math.min(index-1,course.items.length-4));
+  $("#numbers").innerHTML = course.items.slice(start,start+4).map((_,offset) => {
+    const i = start+offset;
+    return `<button data-action="go" data-index="${i}" aria-label="第 ${i+1} 頁" ${index === i?'aria-current="page"':''}>${i+1}</button>`;
+  }).join("");
+  fit();
+  updateControls();
+}
+function colors(compact=false) {
+  return PEN_COLORS.map(c => `<button data-action="color" data-color="${c.value}" aria-label="${c.label}筆" title="${c.label}筆" style="--color:${c.value}" aria-pressed="${ink.pen === c.value && ink.mode === 'pen'}"><span>${icon('check')}</span>${compact?'':c.label+'色'}</button>`).join("");
+}
+$("#palette").innerHTML = colors(true);
+function closeTools() {
+  tools.hidden = true;
+  tools.innerHTML = "";
+  buttons("pen").concat(buttons("erase")).forEach(b => b.setAttribute("aria-expanded", "false"));
+}
+function toolMenu(button, mode) {
+  const expanded = button.getAttribute("aria-expanded") === "true";
+  closeTools();
+  ink.setMode(mode);
+  updateControls();
+  if (expanded) return;
+  button.setAttribute("aria-expanded","true");
+  const pen = mode === "pen";
+  const choices = pen ? PEN_WIDTHS : ERASER_WIDTHS;
+  const titles = pen ? ["細","中","粗"] : ["小","中","大"];
+  tools.innerHTML = `<div class="tool-head">${pen?"畫筆顏色":"橡皮擦大小"}<button data-action="dismiss" aria-label="關閉選項">${icon("close")}</button></div>
+    ${pen?`<div class="tool-choices">${colors()}</div><h3>筆畫粗細</h3>`:''}
+    <div class="tool-choices">${choices.map((n,i) => `<button class="width" data-action="${pen?'width':'size'}" data-size="${n}" aria-pressed="${n===(pen?ink.width:ink.size)}"><span style="--width:${pen?n:[12,21,31][i]}"></span>${titles[i]}</button>`).join("")}</div>`;
+  tools.hidden = false;
+  const rect = button.closest(".rail").getBoundingClientRect();
+  const anchor = button.getBoundingClientRect();
+  const left = rect.left < innerWidth/2 ? rect.right+8 : rect.left-tools.offsetWidth-8;
+  tools.style.left = Math.max(4,Math.min(innerWidth-tools.offsetWidth-4,left))+"px";
+  tools.style.top = Math.max(4,Math.min(innerHeight-tools.offsetHeight-4,anchor.top))+"px";
+}
+
+function dialog(title, inside) {
+  closeTools();
+  status.hidden = true;
+  modal.classList.remove("overview");
+  modal.innerHTML = `<div class="dialog-head"><h2 id="dialog-title">${title}</h2><button data-action="close" aria-label="關閉">${icon("close")}</button></div>${inside}`;
+  if (!modal.open) modal.showModal();
+  modal.scrollTop = 0;
+}
+function home() {
+  dialog("四上數學・選擇課別",`<div class="dialog-list">${courses.map((c,i) =>
+    `<button data-action="unit" data-index="${i}"><span class="course-logo">${icon("book")}</span><strong>${c.unit}　${c.title}</strong><span>${c.sections.length} 大題・${c.items.length} 頁</span>${icon("next")}</button>`).join("")}</div>`);
+}
+function overview(selected=course) {
+  const rows = selected.sections.map(s => {
+    const links = selected.items.map((item,i) => {
+      if(item.section!==s) return "";
+      const range = item.range==="全題" ? "全題" : `${item.range} 題`;
+      return `<button data-action="go" data-index="${i}" data-course="${courses.indexOf(selected)}"
+        aria-label="第${s.order}大題 ${range}，第 ${i+1} 頁" ${course===selected && i===index?'aria-current="page"':''}>${range}</button>`;
+    });
+    return `<section class="chapter"><h3><span>${s.order}</span>${s.name}</h3><div>${links.join("")}</div></section>`;
+  });
+  const keyIndex = selected.items.findIndex(item=>item.section.kind==="summary");
+  dialog(`${selected.unit}　${selected.title}・題目總覽`,
+    `<div class="chapters">${rows.join("")}</div>
+    <div class="dialog-bottom"><button data-action="home">${icon("home")}選擇課別</button>
+      <button class="key-link" data-action="go" data-index="${keyIndex}" data-course="${courses.indexOf(selected)}"
+        ${course===selected && index===keyIndex?'aria-current="page"':''}>第 ${keyIndex+1} 頁　全卷簡答</button>
+    </div>`);
+  modal.classList.add("overview");
+}
+function save() {
+  ink.finish();
+  dirty.add(keyFor(current()));
+  const saved = writeLocal();
+  dialog("儲存本課筆跡",`<p class="save-result">${saved ? icon("check")+"筆跡已儲存在這台裝置的瀏覽器。" : "無法儲存至瀏覽器，請下載筆跡備份。"}</p>
+    <p>換到教室電腦時，可以載入備份繼續書寫。</p>
+    <div class="dialog-actions"><button class="light" data-action="import">${icon("up")}載入備份</button><button class="primary" data-action="export">${icon("down")}下載筆跡備份</button></div>`);
+}
+function download() {
+  const data = {format: FORMAT, course:course.id, pages:course.items.map(item =>
+    ({id:item.id,...packPage(pageFor(item))}))};
+  const objectUrl = URL.createObjectURL(new Blob([JSON.stringify(data)],{type:"application/json"}));
+  const a = document.createElement("a");
+  a.href = objectUrl;
+  a.download = `四上數學-${course.unit.replaceAll(" ","")}-考卷筆跡.json`;
+  a.click();
+  setTimeout(()=>URL.revokeObjectURL(objectUrl),30000);
+  modal.close();
+}
+let stagedImport = null;
+$("#open-file").addEventListener("change", async e => {
+  const file = e.target.files[0];
+  if (!file) return;
+  e.target.value = "";
+  const scope = course;
+  try {
+    if (file.size>30000000) throw Error();
+    const data = JSON.parse(await file.text());
+    if (scope !== course || data?.format !== FORMAT || data.course !== scope.id
+      || !Array.isArray(data.pages)) throw Error();
+    // Older backups predate the summary. Only the original pages should be replaced.
+    const oldVersion = data.pages.length === scope.items.length-1 && !data.pages.some(p=>p.id==="summary");
+    if (!oldVersion && data.pages.length !== scope.items.length) throw Error();
+    stagedImport = scope.items.map(item => oldVersion && item.id==="summary" ? null :
+      unpackPage(data.pages.find(p=>p.id===item.id)));
+    const message = oldVersion ? "這是舊版備份，載入後會取代原題頁的筆跡，保留全卷簡答頁的筆跡。" : "載入後會取代本課所有頁面的筆跡。";
+    dialog("載入本課筆跡",`<p>${message}確定要繼續嗎？</p>
+      <div class="dialog-actions"><button class="light" data-action="close">取消</button><button class="primary" data-action="restore">確定載入</button></div>`);
+  } catch {
+    dialog("無法載入",'<p>請選擇本課下載的筆跡備份檔（.json）。原有筆跡已保留。</p>');
+  }
+});
+function restore() {
+  if (!stagedImport) return;
+  flush();
+  course.items.forEach((item,i) => {
+    if (!stagedImport[i]) return;
+    pages.set(keyFor(item),stagedImport[i]);
+    dirty.add(keyFor(item));
+  });
+  stagedImport = null;
+  renderQuestion(index);
+  toast(dirty.size?"已載入，瀏覽器無法儲存筆跡。":"已載入本課筆跡");
+}
+function fullChanged() {
+  const full = document.fullscreenElement || document.webkitFullscreenElement;
+  const button = buttons("full")[0];
+  const title = full ? "退出全螢幕" : "全螢幕";
+  button.innerHTML = icon(full?"shrink":"expand")+`<span>${title}</span>`;
+  button.setAttribute("aria-label",title);
+  closeTools();
+}
+async function toggleFull() {
+  try {
+    if (document.fullscreenElement || document.webkitFullscreenElement) {
+      await (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+    } else {
+      const el = document.documentElement;
+      await (el.requestFullscreen || el.webkitRequestFullscreen).call(el);
+    }
+  } catch {toast("請使用瀏覽器選單的「全螢幕」功能。");}
+}
+document.addEventListener("fullscreenchange",fullChanged);
+document.addEventListener("webkitfullscreenchange",fullChanged);
+window.addEventListener("resize",closeTools);
+modal.addEventListener("close",()=>stagedImport=null);
+modal.addEventListener("click", e => {
+  if (e.target !== modal) return;
+  const r = modal.getBoundingClientRect();
+  if (e.clientX<r.left || e.clientX>r.right || e.clientY<r.top || e.clientY>r.bottom) modal.close();
+});
+document.addEventListener("pointerdown", e=>{
+  if (!tools.hidden && !e.target.closest('#tools,[data-action="pen"],[data-action="erase"]')) closeTools();
+});
+document.addEventListener("click", e => {
+  const button = e.target.closest("button[data-action]");
+  if (!button || button.disabled) return;
+  const {action, color, size, index:target, course:lesson} = button.dataset;
+  if (action === "pen" || action === "erase") return toolMenu(button,action);
+  closeTools();
+  switch(action) {
+    case "home": return home();
+    case "list": return overview();
+    case "unit": return overview(courses[target]);
+    case "go": return renderQuestion(Number(target),courses[lesson] || course);
+    case "prev": return renderQuestion(index-1);
+    case "next": return renderQuestion(index+1);
+    case "color": ink.pen = color; ink.setMode("pen"); break;
+    case "width": ink.width = Number(size); ink.setMode("pen"); break;
+    case "size": ink.size = Number(size); ink.setMode("erase"); break;
+    case "pan": ink.setMode(ink.mode === "pan"?"pen":"pan"); break;
+    case "answer": revealed = !revealed; break;
+    case "in": return setZoom(1);
+    case "out": return setZoom(-1);
+    case "fit": return setZoom(0);
+    case "undo": case "redo": case "clear": return ink.edit(action);
+    case "save": return save();
+    case "export": return download();
+    case "import": return $("#open-file").click();
+    case "restore": return restore();
+    case "full": return toggleFull();
+    case "close": return modal.close();
+  }
+  updateControls();
+});
+document.addEventListener("keydown", e => {
+  if (modal.open || e.isComposing || e.altKey || ink.active) return;
+  const key = e.key.toLowerCase();
+  if (e.ctrlKey || e.metaKey) {
+    if (!["z","y","s"].includes(key)) return;
+    e.preventDefault();
+    if (key === "s") return save();
+    ink.edit(e.shiftKey || key==="y" ? "redo" : "undo");
+  } else if (key==="escape") closeTools();
+  else if (key==="arrowleft" || key==="arrowright") {
+    e.preventDefault();
+    renderQuestion(index + (key==="arrowleft"?-1:1));
+  }
+});
+renderQuestion(0);
+
+})();
+</script>
+</body>
+</html>
