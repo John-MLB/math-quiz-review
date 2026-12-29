@@ -330,6 +330,9 @@ dialog.overview {width:min(113rem,95vw); padding:3rem 3.4rem 2rem}
 .dialog-bottom .key-link {border:1px solid #9cb8b2; padding:1.25rem 1.9rem}
 .key-only {display:none}
 .key-view .key-only {display:inline-flex}
+/* Zoom crops the sheet, so keep the clear button outside the writing area. */
+.zoomed .header-actions [data-action="clear"] {display:inline-flex}
+.zoomed .brief .clear {visibility:hidden}
 .key-view {background:#fff; --ink:#171717; --secondary:#333; --line:#d5d5d5; --raised:none; --teal:#232323; --teal-deep:#151515; --pale:#f1f1f1}
 .key-view .brand img {display:none}
 .key-view .course:before {background:#aaa}
@@ -381,7 +384,7 @@ dialog.overview {width:min(113rem,95vw); padding:3rem 3.4rem 2rem}
       <strong class="key-only key-label">全卷簡答</strong>
       <span id="progress" aria-live="polite"></span>
       <div class="header-actions">
-        <button class="key-only light" data-action="clear">清除筆跡</button>
+        <button class="key-only light" data-action="clear"><span>清除筆跡</span></button>
         <button class="light" data-action="list"><i data-icon="grid"></i>題目總覽</button>
         <button class="light" data-action="full" aria-label="全螢幕"><i data-icon="expand"></i><span>全螢幕</span></button>
       </div>
@@ -498,7 +501,7 @@ function makeCourse(id,unit,title,sections) {
   return {id,unit,title,sections,items};
 }
 const courses = [makeCourse("g4a-06-division","第 6 單元","除法",sections6)];
-const clearButton = () => `<button class="clear" data-action="clear">${icon("trash")}清除筆跡</button>`;
+const clearButton = () => `<button class="clear" data-action="clear">${icon("trash")}<span>清除筆跡</span></button>`;
 const num = i => `<span class="question-number">${i}</span>`;
 const marked = s => s.replace(/(\d+)/g,"<b>$1</b>");
 const result = p => p.omitZero ? String(p.q) : `${p.q} ⋯ ${p.r}`;
@@ -661,27 +664,36 @@ const PAPER_W = 1280;
 const MIN_H = 610, MAX_H = 1900;
 const FORMAT = "math-review-v1";
 function blankPage() {
-  return {height: null, actions: [], redo: []};
+  return {height:null, work:{actions:[], redo:[]}, notes:{actions:[], redo:[]}};
 }
+function visibleActions(layer) {
+  return layer.actions.slice(layer.actions.findLastIndex(op => op.mode === "clear") + 1);
+}
+// Keep the original "actions" key for old backups. Both layers share paper size.
 function packPage(page) {
-  const start = page.actions.findLastIndex(op => op.mode === "clear") + 1;
-  const actions = page.actions.slice(start);
-  return {height: actions.length ? page.height : null, actions};
+  const actions = visibleActions(page.work);
+  const notes = visibleActions(page.notes);
+  return {height:actions.length || notes.length ? page.height : null, actions, notes};
 }
-function unpackPage(raw) {
-  if (!raw || !Array.isArray(raw.actions) || raw.actions.length > 30000) throw Error("筆跡資料有誤");
-  const result = blankPage();
-  if (!raw.actions.length) return result;
-  const height = raw.height;
-  if (!Number.isFinite(height) || height < MIN_H || height > MAX_H) throw Error("頁面尺寸有誤");
-  result.height = height;
-  for(const op of raw.actions) {
+function readActions(actions) {
+  if (!Array.isArray(actions) || actions.length > 30000) throw Error("筆跡資料有誤");
+  return actions.map(op => {
     const {mode, color, width, points} = op;
     if (!(mode === "pen" && PEN_WIDTHS.includes(width) || mode === "erase" && ERASER_WIDTHS.includes(width))
         || !PEN_COLORS.some(c => c.value === color) || !Array.isArray(points) || !points.length || points.length%2
         || !points.every(v => Number.isFinite(v) && Math.abs(v) <= 10000)) throw Error("無法辨識筆跡");
-    result.actions.push({mode, color, width, points});
-  }
+    return {mode, color, width, points};
+  });
+}
+function unpackPage(raw) {
+  if (!raw) throw Error("筆跡資料有誤");
+  const result = blankPage();
+  result.work.actions = readActions(raw.actions);
+  if (raw.notes !== undefined) result.notes.actions = readActions(raw.notes);
+  if (!result.work.actions.length && !result.notes.actions.length) return result;
+  const height = raw.height;
+  if (!Number.isFinite(height) || height < MIN_H || height > MAX_H) throw Error("頁面尺寸有誤");
+  result.height = height;
   return result;
 }
 
@@ -696,6 +708,7 @@ class Ink {
     this.change = change;
     this.drag = drag;
     this.page = blankPage();
+    this.layer = this.page.work;
     this.setMode("pen");
     canvas.addEventListener("contextmenu", event => event.preventDefault());
     canvas.addEventListener("pointerdown", e => {
@@ -725,7 +738,7 @@ class Ink {
     this.rubber.hidden = true;
     this.canvas.dataset.mode = mode;
   }
-  mount(page, height, scale) {
+  mount(page, height, scale, revealed) {
     this.finish();
     this.page = page;
     this.height = height;
@@ -734,6 +747,13 @@ class Ink {
     this.canvas.width = Math.round(PAPER_W * ratio);
     this.canvas.height = Math.round(height * ratio);
     this.ctx.setTransform(this.canvas.width/PAPER_W, 0, 0, this.canvas.height/height, 0, 0);
+    this.showLayer(revealed);
+  }
+  showLayer(revealed) {
+    this.finish();
+    this.rubber.hidden = true;
+    this.layer = revealed ? this.page.notes : this.page.work;
+    this.canvas.setAttribute("aria-label", revealed ? "解答註記，隱藏答案即可回到作答筆跡" : "作答筆跡，顯示答案時會暫時隱藏");
     this.replay();
   }
   move(e) {
@@ -788,24 +808,24 @@ class Ink {
     this.rubber.hidden = true;
     if (op?.points.length && (op.mode === "pen" || this.hasInk())) {
       this.page.height = this.height;
-      this.page.actions.push(op);
-      this.page.redo.length = 0;
+      this.layer.actions.push(op);
+      this.layer.redo.length = 0;
       this.change();
     }
   }
   hasInk() {
-    const {actions} = this.page;
+    const {actions} = this.layer;
     return actions.length > 0 && actions.at(-1).mode !== "clear";
   }
   replay() {
     this.ctx.clearRect(0,0,PAPER_W,this.height);
-    const {actions} = this.page;
+    const {actions} = this.layer;
     const start = actions.findLastIndex(op => op.mode === "clear")+1;
     for (let i=start; i<actions.length; i++) this.paint(actions[i]);
   }
   edit(action) {
     this.finish();
-    const {actions, redo} = this.page;
+    const {actions, redo} = this.layer;
     if (action === "clear" && this.hasInk()) {
       actions.push({mode:"clear"});
       redo.length = 0;
@@ -870,7 +890,7 @@ function writeLocal() {
   try {
     for (const id of dirty) {
       const data = packPage(pages.get(id));
-      if (data.actions.length) localStorage.setItem(id, JSON.stringify(data));
+      if (data.actions.length || data.notes.length) localStorage.setItem(id, JSON.stringify(data));
       else localStorage.removeItem(id);
       dirty.delete(id);
     }
@@ -896,7 +916,7 @@ document.addEventListener("visibilitychange", () => { if (document.hidden) flush
 
 function updateControls() {
   const disabled = {
-    undo:!ink.page.actions.length, redo:!ink.page.redo.length,
+    undo:!ink.layer.actions.length, redo:!ink.layer.redo.length,
     in:zoom === zoomLevels.at(-1), out:zoom === zoomLevels[0],
     prev:index === 0, next:index === course.items.length-1, clear:!ink.hasInk()
   };
@@ -910,9 +930,17 @@ function updateControls() {
   buttons("color").forEach(b => b.setAttribute("aria-pressed", ink.mode === "pen" && b.dataset.color === ink.pen));
   buttons("pan")[0].hidden = zoom <= 1;
   buttons("fit")[0].querySelector("span").textContent = Math.round(zoom*100)+"%";
+  $("#app").classList.toggle("zoomed", zoom > 1);
+  const clearLabel = revealed ? "清除註記" : "清除筆跡";
+  buttons("clear").forEach(b => {
+    const label = b.querySelector("span");
+    if (label.textContent !== clearLabel) label.textContent = clearLabel;
+    b.title = revealed ? "只清除本頁解答註記" : "只清除本頁作答筆跡";
+  });
   buttons("answer").forEach(b => {
     if (b.getAttribute("aria-pressed") === String(revealed)) return;
     b.setAttribute("aria-pressed",revealed);
+    b.title = revealed ? "隱藏解答與註記，回到作答筆跡" : "暫時隱藏作答筆跡，顯示解答與註記";
     b.innerHTML = `<span class="symbol">${icon(revealed?"hide":"show")}</span><span>${revealed?"隱藏答案":"顯示答案"}</span>`;
   });
   exercise.classList.toggle("revealed", revealed);
@@ -942,7 +970,7 @@ function fit() {
     }
   }
   scale = zoom * Math.min(stage.clientWidth/PAPER_W,stage.clientHeight/height);
-  ink.mount(page,height,scale);
+  ink.mount(page,height,scale,revealed);
   stage.classList.toggle("inset", zoom < 1 || (scale*PAPER_W < stage.clientWidth-2 || scale*height < stage.clientHeight-2));
   pan();
 }
@@ -1065,7 +1093,7 @@ function save() {
   dirty.add(keyFor(current()));
   const saved = writeLocal();
   dialog("儲存本課筆跡",`<p class="save-result">${saved ? icon("check")+"筆跡已儲存在這台裝置的瀏覽器。" : "無法儲存至瀏覽器，請下載筆跡備份。"}</p>
-    <p>換到教室電腦時，可以載入備份繼續書寫。</p>
+    <p>作答筆跡和解答註記會分開保存。換電腦時，可下載備份再載入。</p>
     <div class="dialog-actions"><button class="light" data-action="import">${icon("up")}載入備份</button><button class="primary" data-action="export">${icon("down")}下載筆跡備份</button></div>`);
 }
 function download() {
@@ -1095,7 +1123,7 @@ $("#open-file").addEventListener("change", async e => {
     if (!oldVersion && data.pages.length !== scope.items.length) throw Error();
     stagedImport = scope.items.map(item => oldVersion && item.id==="summary" ? null :
       unpackPage(data.pages.find(p=>p.id===item.id)));
-    const message = oldVersion ? "這是舊版備份，載入後會取代原題頁的筆跡，保留全卷簡答頁的筆跡。" : "載入後會取代本課所有頁面的筆跡。";
+    const message = oldVersion ? "載入後會取代第 1～14 頁的作答筆跡和解答註記，保留全卷簡答頁的內容。" : "載入後會取代本課所有頁面的作答筆跡和解答註記。";
     dialog("載入本課筆跡",`<p>${message}確定要繼續嗎？</p>
       <div class="dialog-actions"><button class="light" data-action="close">取消</button><button class="primary" data-action="restore">確定載入</button></div>`);
   } catch {
@@ -1161,7 +1189,11 @@ document.addEventListener("click", e => {
     case "width": ink.width = Number(size); ink.setMode("pen"); break;
     case "size": ink.size = Number(size); ink.setMode("erase"); break;
     case "pan": ink.setMode(ink.mode === "pan"?"pen":"pan"); break;
-    case "answer": revealed = !revealed; break;
+    case "answer":
+      ink.finish();
+      revealed = !revealed;
+      ink.showLayer(revealed);
+      break;
     case "in": return setZoom(1);
     case "out": return setZoom(-1);
     case "fit": return setZoom(0);
