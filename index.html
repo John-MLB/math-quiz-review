@@ -385,7 +385,7 @@ dialog.overview {width:min(113rem,95vw); padding:3rem 3.4rem 2rem}
 .step-button .restart, .step-button.done .advance {display:none}
 .step-button.done .restart {display:block}
 .step-button.done {color:#05695f;background:#e1f4ee;border-color:#77b6ad;box-shadow:none}
-.step-button:active {transform:translateY(1.5px); box-shadow:none}
+.step-button:active {box-shadow:none}
 .step-button.running::after {
   content:""; position:absolute; left:15%; right:15%; bottom:7%; height:6%; border-radius:9px;
   background:linear-gradient(to right,#fff var(--progress),#ffffff40 var(--progress));
@@ -405,7 +405,7 @@ dialog.overview {width:min(113rem,95vw); padding:3rem 3.4rem 2rem}
 #exercise[data-kind="equivalent"] .options>div {gap:18px}
 #exercise[data-kind="equivalent"] .options {padding-right:14px}
 .match .expressions {z-index:auto}
-.expressions>div {padding-left:1px; gap:17px}
+.expressions>div {padding-left:1px; gap:34px}
 .match-col>div:after {z-index:1}
 .match-controls {display:flex;flex-direction:column;align-items:center;gap:5px;flex:none;width:57px}
 .match-controls .question-number {width:39px;height:39px;font-size:24px}
@@ -413,6 +413,28 @@ dialog.overview {width:min(113rem,95vw); padding:3rem 3.4rem 2rem}
 .tall .sum .question-number {margin-left:-65px}
 .tall .stories .step-button {left:32px}
 .tall .step-button:not(.match-controls *) {top:9px}
+
+/* Keep each question's rewind distinct from pen undo. Controls never reflow the paper. */
+.step-back,.other-method {
+  position:absolute; z-index:3; color:var(--teal-deep); background:#eff9f6;
+  border:2px solid #79b6ac; border-radius:13px; touch-action:manipulation;
+}
+.step-back {left:27px; top:83px; width:54px; height:50px}
+.step-back svg {width:30px; height:30px; pointer-events:none}
+.work .step-back {left:32px}
+.stories .step-back {left:18px; top:81px}
+.tall .stories .step-back {left:33px}
+.match-controls {position:relative}
+.match-controls .step-button {left:-24px; width:46px; height:46px}
+.match-controls .step-back {top:auto; bottom:0; left:32px; width:45px; height:46px; border-radius:11px}
+.two-methods .division-space {position:relative}
+.two-methods .step-back {top:13px; left:82px; height:56px}
+.two-methods .formula {padding-left:54px}
+.tall .two-methods .step-back {left:96px}
+.other-method {left:75%;top:50%;transform:translate(-50%,-50%);padding:13px 19px;font-size:24px}
+.revealed .step-back,.revealed .other-method {display:none}
+.view-actions [data-action=pan][aria-pressed=false] {color:#055f55;background:#d8f1ea;box-shadow:inset 0 0 0 1px #81bbaf}
+.step-back.pressed,.other-method.pressed {background:#c2e6df}
 </style>
 </head>
 <body>
@@ -616,7 +638,12 @@ function stepButton(i,number) {
     <svg viewBox="0 0 32 32" width="32" height="32" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
       <path class="advance" d="M16 4.5V26M6.5 16.5 16 26l9.5-9.5"/>
       <path class="restart" d="m4.7 5.7.3 8.1 8.2-.4M5.5 13a11 11 0 1 1 1.9 10"/>
-    </svg></button>`;
+    </svg></button>
+    <button type="button" class="step-back" data-action="back-step" data-q="${i}" hidden
+      aria-label="第 ${number} 題詳解退一步" title="本題詳解退一步">
+      <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
+        <path d="M16 27V6M6.5 15.5 16 6l9.5 9.5"/>
+      </svg></button>`;
 }
 
 function choicePage(page) {
@@ -681,12 +708,14 @@ function storyPanel(p,n,i) {
   if(p.alternate) {
     const method=step+1;
     vertical+=`<span class="or solution" data-step="${method}" data-part="alternative">或</span>`+longDivision(p.alternate,()=>++step);
+    vertical+=`<button type="button" class="other-method" data-action="alternate" data-q="${i}"
+      data-start="${method}" data-end="${step}" aria-label="第 ${n} 題看另一種算法" hidden>另一種算法</button>`;
   }
   const answerStep=step+2;
   const fields=p.units.map((unit,j)=>`<span class="answer-field">${p.units.length>1? (j?"②":"①"):""}<span class="blank"><span class="solution" data-part="answer" data-step="${answerStep}">${j?p.r:p.q} ${unit}</span></span></span>`);
   return `<section class="panel">
     <div class="story-lead">${num(n)}<h2>${lines.join("")}</h2></div>
-    <div class="working dots">${stepButton(i,n)}
+    <div class="working dots${p.alternate?' two-methods':''}">${stepButton(i,n)}
       <div class="formula"><span class="solution" data-step="1" data-part="expression">${p.a} ÷ ${p.b} ＝</span> <span class="solution" data-step="${step+1}" data-part="result">${result(p)}</span></div>
       <div class="division-space">${vertical}</div>
     </div>
@@ -771,25 +800,43 @@ function blankPage() {
 }
 // Guided notes follow the question and the step at which they were made.
 // Earlier steps must not show later handwriting, even after loading a backup.
-function included(op,positions) {
-  return !positions || op.mode==="clear" || (positions[op.q]||0)>=op.at;
+function included(op,guide) {
+  if (!guide || guide.preview?.has(op)) return true;
+  const span=guide.skipAlt?.[op.q] && guide.altRanges?.[op.q];
+  return (guide.positions[op.q]||0)>=op.at && !(span && op.at>=span[0] && op.at<=span[1]);
 }
-function visibleActions(layer,positions) {
+function visibleActions(layer,guide) {
   let list=[];
   for(const op of layer.actions) {
-    if(op.mode==="clear") list=op.positions?list.filter(item=>!included(item,op.positions)):[];
-    else if(included(op,positions)) list.push(op);
+    if(op.mode==="clear") list=op.affected?list.filter(item=>!op.affected.has(item)):[];
+    else if(included(op,guide)) list.push(op);
   }
   return list;
 }
+// In memory each eraser refers to the exact strokes visible when it was
+// used. Persist compact indices into the surviving strokes after undo/clear.
+function packGuided(layer) {
+  const indices=new Map(),result=[];
+  for(const op of visibleActions(layer)) {
+    if(op.mode==="pen") {
+      indices.set(op,result.length);
+      result.push(op);
+    } else {
+      const targets=op.targets.map(p=>indices.get(p)).filter(Number.isInteger);
+      if(targets.length) result.push({...op,targets});
+    }
+  }
+  return result;
+}
 function packPage(page) {
-  const actions=visibleActions(page.work),notes=visibleActions(page.notes),guided=visibleActions(page.guided);
+  const actions=visibleActions(page.work),notes=visibleActions(page.notes),guided=packGuided(page.guided);
   return {height:actions.length || notes.length || guided.length ? page.height : null,
           actions,notes,...(guided.length ? {guided} : {})};
 }
 function readActions(actions, guided=false) {
   if (!Array.isArray(actions) || actions.length > 30000) throw Error("筆跡資料有誤");
-  return actions.map(op => {
+  const result=[];
+  for (const op of actions) {
     const {mode, color, width, points} = op;
     if (!(mode === "pen" && PEN_WIDTHS.includes(width) || mode === "erase" && ERASER_WIDTHS.includes(width))
         || !PEN_COLORS.some(c => c.value === color) || !Array.isArray(points) || !points.length || points.length%2
@@ -797,10 +844,22 @@ function readActions(actions, guided=false) {
     if(guided) {
       const {q,at}=op;
       if(!Number.isSafeInteger(q)||q<0||!Number.isSafeInteger(at)||at<1) throw Error("詳解筆跡格式有誤");
-      return {mode,color,width,points,q,at};
-    }
-    return {mode, color, width, points};
-  });
+      const stroke={mode,color,width,points,q,at};
+      if(mode==="erase"){
+        // Older files do not record the visibility of other questions.
+        if(op.targets===undefined) stroke.targets=result.filter(p=>p.mode==="pen" && p.q===q && p.at<=at && overlaps(p,stroke));
+        else {
+          if(!Array.isArray(op.targets)||op.targets.length>result.length) throw Error("擦除範圍有誤");
+          stroke.targets=op.targets.map(i=>{
+            if(!Number.isSafeInteger(i)||result[i]?.mode!=="pen") throw Error("擦除目標有誤");
+            return result[i];
+          });
+        }
+      }
+      result.push(stroke);
+    } else result.push({mode,color,width,points});
+  }
+  return result;
 }
 function unpackPage(raw) {
   if (!raw) throw Error("筆跡資料有誤");
@@ -813,6 +872,26 @@ function unpackPage(raw) {
   if (!Number.isFinite(height) || height < MIN_H || height > MAX_H) throw Error("頁面尺寸有誤");
   result.height = height;
   return result;
+}
+
+// Bounds are queried only after pointerup, when the points are immutable.
+const strokeBounds=new WeakMap();
+function boundsOf(op){
+  if(!strokeBounds.has(op)){
+    const r=op.width/2+1;
+    let left=Infinity,top=Infinity,right=-Infinity,bottom=-Infinity;
+    for(let i=0;i<op.points.length;i+=2){
+      const x=op.points[i],y=op.points[i+1];
+      left=Math.min(left,x-r);right=Math.max(right,x+r);
+      top=Math.min(top,y-r);bottom=Math.max(bottom,y+r);
+    }
+    strokeBounds.set(op,{left,top,right,bottom});
+  }
+  return strokeBounds.get(op);
+}
+function overlaps(a,b){
+  const u=boundsOf(a),v=boundsOf(b);
+  return u.left<v.right && u.right>v.left && u.top<v.bottom && u.bottom>v.top;
 }
 
 class Ink {
@@ -858,6 +937,7 @@ class Ink {
   }
   mount(page, height, scale, revealed, guide) {
     this.finish();
+    if(guide && this.page===page)guide.preview=this.guide?.preview;
     this.page = page;
     this.height = height;
     // The same logical page is used for the question, writing and eraser at every zoom.
@@ -871,9 +951,33 @@ class Ink {
     this.finish();
     this.rubber.hidden = true;
     this.guide=guide;
+    if(guide) guide.preview??=new Set();
     this.layer = guide ? this.page.guided : revealed ? this.page.notes : this.page.work;
     this.canvas.setAttribute("aria-label", guide ? "逐步詳解註記" : revealed ? "解答註記，隱藏答案即可回到作答筆跡" : "作答筆跡，顯示答案時會暫時隱藏");
     this.replay();
+  }
+  questionAt(x,y) {
+    const {paired,tall,focus,positions}=this.guide;
+    if(positions.length===1) return 0;
+    if(paired) return tall?Number(y>(91+this.height)/2):Number(x>PAPER_W/2);
+    const match=document.querySelector("#exercise .match");
+    if(!match) return focus;
+    // The quotient column is deliberately shuffled. Resolve the closest
+    // source, destination or segment using the actual SVG endpoints.
+    const rect=this.canvas.getBoundingClientRect();
+    const px=rect.left+rect.width*x/PAPER_W,py=rect.top+rect.height*y/this.height;
+    let best=Infinity,owner=focus;
+    for(const line of match.querySelectorAll(".paths line[data-q]")){
+      const matrix=line.getScreenCTM();
+      if(!matrix)continue;
+      const a=new DOMPoint(line.x1.baseVal.value,line.y1.baseVal.value).matrixTransform(matrix);
+      const b=new DOMPoint(line.x2.baseVal.value,line.y2.baseVal.value).matrixTransform(matrix);
+      const t=Math.max(0,Math.min(1,(px-a.x)/(b.x-a.x)));
+      const dist=Math.hypot(px-(a.x+t*(b.x-a.x)),py-(a.y+t*(b.y-a.y)));
+      const q=Number(line.dataset.q);
+      if(dist<best || (Math.abs(dist-best)<.1 && q===focus)){best=dist;owner=q}
+    }
+    return owner;
   }
   move(e) {
     if (this.active && this.active.id !== e.pointerId) return;
@@ -898,10 +1002,8 @@ class Ink {
       }
       if (!op) continue;
       if (this.guide && !op.points.length) {
-        const {paired,tall,focus,positions}=this.guide;
-        const side=tall?Number(y>(91+this.height)/2):Number(x>PAPER_W/2);
-        op.q=paired&&positions[side]?side:focus;
-        op.at=positions[op.q];
+        op.q=this.questionAt(x,y);
+        op.at=this.guide.positions[op.q] || 1;
       }
       const pts = op.points;
       if (pts.length && pts.at(-2) === x && pts.at(-1) === y) continue;
@@ -909,8 +1011,8 @@ class Ink {
       this.paint(op, Math.max(0,pts.length-4));
     }
   }
-  paint(op, start=0) {
-    const ctx = this.ctx, pts = op.points;
+  paint(op, start=0, ctx=this.ctx) {
+    const pts = op.points;
     ctx.globalCompositeOperation = op.mode === "erase" ? "destination-out" : "source-over";
     ctx.strokeStyle = ctx.fillStyle = op.color;
     ctx.lineWidth = op.width;
@@ -932,6 +1034,15 @@ class Ink {
     if (this.canvas.hasPointerCapture(id)) this.canvas.releasePointerCapture(id);
     this.rubber.hidden = true;
     if (op?.points.length && (op.mode === "pen" || this.hasInk())) {
+      if(this.guide){
+        if(op.mode==="erase"){
+          op.targets=visibleActions(this.layer,this.guide).filter(p=>p.mode==="pen" && overlaps(op,p));
+          if(!op.targets.length)return;
+        }
+        // Show newly written notes immediately even in a closed question.
+        // Re-entering shows them only when that question reaches step one.
+        if(!this.guide.positions[op.q]) this.guide.preview.add(op);
+      }
       this.page.height = this.height;
       this.layer.actions.push(op);
       this.layer.redo.length = 0;
@@ -939,25 +1050,59 @@ class Ink {
     }
   }
   hasInk() {
-    return visibleActions(this.layer,this.guide?.positions).some(op=>op.mode==="pen");
+    return visibleActions(this.layer,this.guide).some(op=>op.mode==="pen");
+  }
+  paintMasked(pen,erasers){
+    // Reuse one scratch canvas, clearing and compositing only this stroke's
+    // bounds. Erasing one step cannot punch through a different step.
+    const {width,height}=this.canvas;
+    const sx=width/PAPER_W,sy=height/this.height;
+    const {left,top,right,bottom}=boundsOf(pen);
+    const x=Math.max(0,Math.floor(left*sx)),y=Math.max(0,Math.floor(top*sy));
+    const w=Math.min(width,Math.ceil(right*sx))-x,h=Math.min(height,Math.ceil(bottom*sy))-y;
+    if(w<=0||h<=0)return;
+    const scratch=this.scratch??=document.createElement("canvas");
+    if(scratch.width<w)scratch.width=Math.min(width,Math.ceil(w/128)*128);
+    if(scratch.height<h)scratch.height=Math.min(height,Math.ceil(h/128)*128);
+    const temp=scratch.getContext("2d");
+    temp.resetTransform();
+    temp.clearRect(0,0,w,h);
+    temp.setTransform(sx,0,0,sy,-x,-y);
+    this.paint(pen,0,temp);
+    for(const eraser of erasers)this.paint(eraser,0,temp);
+    this.ctx.save();
+    this.ctx.resetTransform();
+    this.ctx.globalCompositeOperation="source-over";
+    this.ctx.drawImage(temp.canvas,0,0,w,h,x,y,w,h);
+    this.ctx.restore();
   }
   replay() {
     this.ctx.clearRect(0,0,PAPER_W,this.height);
-    for(const op of visibleActions(this.layer,this.guide?.positions))this.paint(op);
+    const actions=visibleActions(this.layer,this.guide);
+    if(!this.guide){for(const op of actions)this.paint(op);return}
+    const masks=new Map();
+    for(const op of actions)if(op.mode==="erase")for(const pen of op.targets){
+      if(!masks.has(pen))masks.set(pen,[]);
+      masks.get(pen).push(op);
+    }
+    for(const op of actions)if(op.mode==="pen"){
+      if(masks.has(op))this.paintMasked(op,masks.get(op));
+      else this.paint(op);
+    }
   }
   editIndex(action) {
     const stack=action==="undo"?this.layer.actions:this.layer.redo;
-    const current=this.guide?.positions;
+    const current=this.guide;
     if(!current)return stack.length-1;
     return stack.findLastIndex(op=>op.mode==="clear"?
-      op.positions?.some((n,i)=>n>0 && current[i]>=n):included(op,current));
+      [...op.affected].some(item=>included(item,current)):included(op,current));
   }
   canEdit(action) {return this.editIndex(action)>=0}
   edit(action) {
     this.finish();
     const {actions,redo}=this.layer;
     if(action==="clear"&&this.hasInk()) {
-      actions.push({mode:"clear",positions:this.guide?.positions});
+      actions.push({mode:"clear",affected:this.guide?new Set(visibleActions(this.layer,this.guide)):null});
       redo.length=0;
     } else if(action==="undo"||action==="redo"){
       const i=this.editIndex(action);
@@ -992,6 +1137,13 @@ let course = courses[0], index = 0, revealed = false, toastTimer;
 const current = () => course.items[index];
 const pages = new Map();
 const dirty = new Set();
+// Compare the exact stored version, not the in-memory undo/redo history.
+const loaded = new Map(), conflicts = new Set();
+const draftKey = id => "draft."+id;
+function storedInk(id) {
+  // undefined means storage is unavailable. null is an intentionally blank page.
+  try { return localStorage.getItem(id); } catch { return undefined; }
+}
 const keyFor = (item) => [FORMAT, course.id, item.id].join(".");
 const zoomLevels = [.75, .9, 1, 1.25, 1.5, 1.75, 2, 2.5, 3];
 let zoom = 1, shiftX = 0, shiftY = 0, scale = 1, height = MIN_H;
@@ -1005,30 +1157,59 @@ function toast(message) {
 }
 function pageFor(item) {
   const id = keyFor(item);
-  if (pages.has(id)) return pages.get(id);
-  let page = blankPage();
+  if (dirty.has(id)) return pages.get(id);
   try {
     const saved = localStorage.getItem(id);
-    if (saved) page = unpackPage(JSON.parse(saved));
+    if (loaded.get(id) === saved) return pages.get(id);
+    if (!pages.has(id)) {
+      // Only conflicting drafts use tab-private storage. Recover them on reload.
+      let draft;
+      try { draft = sessionStorage.getItem(draftKey(id)); } catch {}
+      if (draft) {
+        pages.set(id,unpackPage(JSON.parse(draft)));
+        conflicts.add(id);
+        dirty.add(id);
+        toast("已保留本分頁草稿。請按「存檔」查看兩份筆跡。");
+        return pages.get(id);
+      }
+    }
+    pages.set(id,saved ? unpackPage(JSON.parse(saved)) : blankPage());
+    loaded.set(id,saved);
   } catch {
     toast("無法讀取本機筆跡，可用「存檔」匯入備份。");
+    if (!pages.has(id)) pages.set(id,blankPage());
   }
-  pages.set(id,page);
-  return page;
+  return pages.get(id);
+}
+function forgetDraft(id) {
+  if (conflicts.delete(id)) {
+    try { sessionStorage.removeItem(draftKey(id)); } catch {}
+  }
 }
 function writeLocal() {
   clearTimeout(autoSave);
-  try {
-    for (const id of dirty) {
+  let ok = true;
+  for (const id of dirty) {
+    try {
       const data = packPage(pages.get(id));
-      if (data.actions.length || data.notes.length || data.guided?.length) localStorage.setItem(id, JSON.stringify(data));
-      else localStorage.removeItem(id);
+      const next = data.actions.length || data.notes.length || data.guided?.length ? JSON.stringify(data) : null;
+      const saved = localStorage.getItem(id);
+      if (saved !== next && (conflicts.has(id) || loaded.get(id) !== saved)) {
+        if (!conflicts.has(id)) toast("另一分頁也改過這頁。請按「存檔」分別下載兩份筆跡。");
+        conflicts.add(id);
+        sessionStorage.setItem(draftKey(id),next ?? JSON.stringify(data));
+        continue;
+      }
+      if (saved !== next) {
+        if (next !== null) localStorage.setItem(id,next);
+        else localStorage.removeItem(id);
+      }
+      forgetDraft(id);
+      loaded.set(id,next);
       dirty.delete(id);
-    }
-    return true;
-  } catch {
-    return false;
+    } catch { ok = false; }
   }
+  return ok;
 }
 function inkChanged() {
   dirty.add(keyFor(current()));
@@ -1054,70 +1235,102 @@ function readGuides(){
   });
   guides=all("#exercise .step-button").map((button,q)=>{
     const parts=all(`#exercise .solution[data-q="${q}"][data-step]`);
-    return {button,parts,max:Math.max(...parts.map(el=>Number(el.dataset.step))),pos:0};
+    const back=button.parentElement.querySelector(".step-back");
+    const alternate=button.parentElement.querySelector(".other-method");
+    const range=alternate?[Number(alternate.dataset.start),Number(alternate.dataset.end)]:null;
+    return {button,back,alternate,range,skip:false,parts,max:Math.max(...parts.map(el=>Number(el.dataset.step))),pos:0};
   });
   focusQ=0;
   guides.forEach(refreshGuide);
 }
 function refreshGuide(g) {
-  const {button,parts,pos,max}=g;
+  const {button,parts,pos,max,back,alternate,range,skip}=g;
   const done=pos===max, number=button.dataset.number;
   button.dataset.current=pos;
   button.dataset.total=max;
   button.classList.toggle("running",pos>0&&!done);
   button.classList.toggle("done",done);
-  button.style.setProperty("--progress",(100*pos/max)+"%");
-  const tip=done?`收起第 ${number} 題詳解`:`第 ${number} 題逐步詳解（${pos}／${max}）`;
+  back.hidden=pos===0;
+  const ready=range && pos===range[0]-1;
+  if(alternate)alternate.hidden=!ready;
+  const omit=skip?range[1]-range[0]+1:0;
+  button.style.setProperty("--progress",(100*(pos-omit)/(max-omit))+"%");
+  const tip=done?`收起第 ${number} 題詳解`:ready?`第 ${number} 題繼續填答`:`第 ${number} 題逐步詳解（${pos-omit}／${max-omit}）`;
   button.title=tip+(pos&&!done?"，長按收起本題":"");
   button.setAttribute("aria-label",tip);
   button.closest(".work")?.classList.toggle("started",pos>0);
-  for(const el of parts)el.classList.toggle("in-step",Number(el.dataset.step)<=pos);
+  for(const el of parts){
+    const n=Number(el.dataset.step);
+    el.classList.toggle("in-step",n<=pos && !(skip && n>=range[0] && n<=range[1]));
+  }
 }
 function guideState(){
   if(!guiding())return null;
-  return {positions:guides.map(g=>g.pos), focus:focusQ, paired:!!exercise.querySelector('.paired'), tall:sheet.classList.contains('tall')};
+  return {positions:guides.map(g=>g.pos), skipAlt:guides.map(g=>g.skip), altRanges:guides.map(g=>g.range),
+    focus:focusQ, paired:!!exercise.querySelector('.paired'), tall:sheet.classList.contains('tall')};
 }
-function advanceGuide(q,reset=false){
+function advanceGuide(q,action="step"){
   const g=guides[q];
   if(!g||revealed)return;
   ink.finish();
-  g.pos=reset || g.pos===g.max ? 0 : g.pos+1;
+  // Preserve the original step numbers for previously saved handwritten notes.
+  const branch=g.range && g.range[0]-1;
+  if(action==="back-step"){
+    if(!g.pos)return;
+    g.pos=g.skip && g.pos===g.range[1]+1 ? branch : g.pos-1;
+    if(g.pos<=branch)g.skip=false;
+  }else if(action==="reset" || g.pos===g.max){
+    g.pos=0;
+    g.skip=false;
+  }else if(g.pos===branch && action==="step"){
+    g.skip=true;
+    g.pos=g.range[1]+1;
+  }else{
+    g.pos++;
+  }
   focusQ=g.pos?q:Math.max(0,guides.findIndex(item=>item.pos));
   refreshGuide(g);
   ink.showLayer(false,guideState());
   updateControls();
+  if(zoom>1 && g.pos)frameGuide(g,false);
 }
 function toggleAll(){
   ink.finish();
-  for(const g of guides){g.pos=0;refreshGuide(g)}
+  for(const g of guides){g.pos=0;g.skip=false;refreshGuide(g)}
   revealed=!revealed;
   ink.showLayer(revealed);
 }
-// A deliberate long press closes only the current question even mid-solution.
-// Decide on release, so cancelling or sliding off never gives away a step.
+// Commit physical gestures once, only on a valid pointer release. Touch can
+// synthesize a click at the *start* point even if the release was outside.
+const guideActions=["step","back-step","alternate"];
 let pressedStep=null;
 function cancelStep() {
   if(pressedStep)pressedStep.button.classList.remove("pressed");
   pressedStep=null;
 }
-exercise.addEventListener("pointerdown",e=>{
-  const button=e.target.closest(".step-button");
-  if(!button||!e.isPrimary||e.button!==0)return;
-  delete button.dataset.held;
+document.addEventListener("pointerdown",e=>{
+  if(pressedStep)cancelStep();
+  const button=e.target.closest("button[data-action]");
+  if(!button||!guideActions.includes(button.dataset.action)||ink.active||!e.isPrimary||e.button!==0)return;
   pressedStep={button,id:e.pointerId,start:performance.now()};
   button.classList.add("pressed");
 });
-exercise.addEventListener("pointercancel",cancelStep);
+document.addEventListener("pointercancel",cancelStep);
+window.addEventListener("blur",cancelStep);
+const isOver=(button,e)=>button.contains(document.elementFromPoint(e.clientX,e.clientY));
+document.addEventListener("pointermove",e=>{
+  if(pressedStep?.id===e.pointerId&&!isOver(pressedStep.button,e))cancelStep();
+});
 document.addEventListener("pointerup",e=>{
   if(!pressedStep||pressedStep.id!==e.pointerId)return;
   const {button,start}=pressedStep;
   cancelStep();
-  if(performance.now()-start>=650&&Number(button.dataset.current)>0&&button.contains(document.elementFromPoint(e.clientX,e.clientY))){
-    button.dataset.held=String(performance.now());
-    advanceGuide(Number(button.dataset.q),true);
-  }
+  if(ink.active||!isOver(button,e))return;
+  const {action,q}=button.dataset;
+  const held=action==="step" && performance.now()-start>=650;
+  advanceGuide(Number(q),held?"reset":action);
 });
-exercise.addEventListener("contextmenu",e=>{if(e.target.closest('.step-button'))e.preventDefault()});
+exercise.addEventListener("contextmenu",e=>{if(e.target.closest('.step-button,.step-back,.other-method'))e.preventDefault()});
 
 function updateControls() {
   const disabled = {
@@ -1179,6 +1392,35 @@ function fit() {
   stage.classList.toggle("inset", zoom < 1 || (scale*PAPER_W < stage.clientWidth-2 || scale*height < stage.clientHeight-2));
   pan();
 }
+// At normal classroom magnifications anchor the viewport to the question
+// being explained. Subsequent steps should not slide the button unless
+// a newly revealed mark would fall outside the screen.
+function frameGuide(g,center){
+  const bounds=stage.getBoundingClientRect();
+  const parent=g.button.closest(".panel,.expressions>div");
+  const panel=parent.getBoundingClientRect();
+  const marks=g.parts.filter(e=>Number(e.dataset.step)===g.pos);
+  if(center){
+    const prompt=parent.querySelector(".formula,.sum,.choice-lead");
+    if(prompt)marks.push(prompt);
+    const story=parent.querySelector(".story-lead");
+    if(story)marks.push(story);
+  }
+  const anchor=[g.button,g.back,g.alternate].filter(el=>el&&!el.hidden);
+  const controls=anchor.map(e=>e.getBoundingClientRect());
+  const content=marks.map(e=>e.getBoundingClientRect());
+  function shift(lo,hi){
+    const room=bounds[hi]-bounds[lo]-16;
+    const focus=center?(bounds[lo]+bounds[hi]-panel[lo]-panel[hi])/2:0;
+    let first=Infinity,last=-Infinity;
+    for(const rect of [...controls,...content]){
+      const a=Math.min(first,rect[lo]), b=Math.max(last,rect[hi]);
+      if(b-a<=room || first===Infinity){first=a;last=b}
+    }
+    return Math.max(bounds[lo]+8-first,Math.min(focus,bounds[hi]-8-last));
+  }
+  pan(shift("left","right"),shift("top","bottom"));
+}
 function setZoom(n) {
   ink.finish();
   const next = n === 0 ? 1 : zoomLevels[zoomLevels.indexOf(zoom)+n];
@@ -1192,6 +1434,7 @@ function setZoom(n) {
   }
   fit();
   updateControls();
+  if(zoom>1 && guiding())frameGuide(guides[focusQ],true);
 }
 stage.addEventListener("wheel", e => {
   if (zoom <= 1 || e.ctrlKey || e.metaKey || ink.active) return;
@@ -1295,24 +1538,70 @@ function overview(selected=course) {
     </div>`);
   modal.classList.add("overview");
 }
+function refreshCourse() {
+  course.items.forEach(pageFor);
+  if (ink.page !== pages.get(keyFor(current()))) {
+    fit();
+    updateControls();
+    return true;
+  }
+  return false;
+}
 function save() {
   ink.finish();
-  dirty.add(keyFor(current()));
   const saved = writeLocal();
-  dialog("儲存本課筆跡",`<p class="save-result">${saved ? icon("check")+"筆跡已儲存在這台裝置的瀏覽器。" : "無法儲存至瀏覽器，請下載筆跡備份。"}</p>
+  const updated = refreshCourse();
+  const pending = course.items.flatMap((item,i)=>conflicts.has(keyFor(item))?[i+1]:[]);
+  if (pending.length) {
+    dialog("同一頁有兩份筆跡",`<p class="save-result">第 ${pending.join("、")} 頁有其他分頁的更新，本分頁未覆蓋它。</p>
+      <p>請先下載本分頁草稿，關閉分頁後草稿可能消失。兩份備份都能用「載入備份」還原。</p>
+      <div class="dialog-actions"><button class="light" id="saved-copy">${icon("down")}下載已存版本</button><button class="primary" data-action="export">${icon("down")}下載本分頁草稿</button></div>
+      <div class="dialog-actions"><button class="light" data-action="import">${icon("up")}載入備份</button><button class="light" id="use-saved">改用已存版本</button></div>`);
+    $("#saved-copy").onclick=()=>download(true);
+    $("#use-saved").onclick=()=>{
+      dialog("改用已存版本",`<p>這會捨棄本分頁第 ${pending.join("、")} 頁的草稿。請先確認已下載需要的筆跡。</p>
+        <div class="dialog-actions"><button class="light" data-action="close">取消</button><button class="primary" id="confirm-saved">捨棄草稿並載入</button></div>`);
+      $("#confirm-saved").onclick=()=>{
+        for (const n of pending) {
+          const id=keyFor(course.items[n-1]);
+          forgetDraft(id);
+          dirty.delete(id);
+          loaded.delete(id);
+        }
+        refreshCourse();
+        modal.close();
+      };
+    };
+    return;
+  }
+  const message = updated ? "已同步其他分頁的最新筆跡。" : "筆跡已儲存在這台裝置的瀏覽器。";
+  const ok=saved && storedInk(keyFor(current()))!==undefined;
+  dialog("儲存本課筆跡",`<p class="save-result">${ok ? icon("check")+message : "無法儲存至瀏覽器，請下載筆跡備份。"}</p>
     <p>作答板書、逐步註記與全頁解答註記分開保存。換電腦時，可下載備份再載入。</p>
     <div class="dialog-actions"><button class="light" data-action="import">${icon("up")}載入備份</button><button class="primary" data-action="export">${icon("down")}下載筆跡備份</button></div>`);
 }
-function download() {
-  const data = {format: FORMAT, course:course.id, pages:course.items.map(item =>
-    ({id:item.id,...packPage(pageFor(item))}))};
+function download(stored=false) {
+  refreshCourse();
+  let suffix="";
+  const data = {format: FORMAT, course:course.id, pages:course.items.map(item => {
+    const id=keyFor(item);
+    let page=pages.get(id);
+    if (conflicts.has(id)) {
+      suffix=stored?"-已存版本":"-本分頁草稿";
+      if (stored) {
+        const raw=localStorage.getItem(id);
+        page=raw ? unpackPage(JSON.parse(raw)) : blankPage();
+      }
+    }
+    return {id:item.id,...packPage(page)};
+  })};
   const objectUrl = URL.createObjectURL(new Blob([JSON.stringify(data)],{type:"application/json"}));
   const a = document.createElement("a");
   a.href = objectUrl;
-  a.download = `四上數學-${course.unit.replaceAll(" ","")}-考卷筆跡.json`;
+  a.download = `四上數學-${course.unit.replaceAll(" ","")}-考卷筆跡${suffix}.json`;
   a.click();
   setTimeout(()=>URL.revokeObjectURL(objectUrl),30000);
-  modal.close();
+  if (!suffix) modal.close();
 }
 let stagedImport = null;
 $("#open-file").addEventListener("change", async e => {
@@ -1326,11 +1615,12 @@ $("#open-file").addEventListener("change", async e => {
     if (scope !== course || data?.format !== FORMAT || data.course !== scope.id
       || !Array.isArray(data.pages)) throw Error();
     // Older backups predate the summary. Only the original pages should be replaced.
-    const oldVersion = data.pages.length === scope.items.length-1 && !data.pages.some(p=>p.id==="summary");
+    const oldVersion = scope.id === "g4a-06-division" && scope.items.length === 15 && data.pages.length === 14 && !data.pages.some(p=>p.id==="summary");
     if (!oldVersion && data.pages.length !== scope.items.length) throw Error();
     stagedImport = scope.items.map(item => oldVersion && item.id==="summary" ? null :
       unpackPage(data.pages.find(p=>p.id===item.id)));
-    const message = oldVersion ? "載入後會取代第 1～14 頁的作答筆跡和解答註記，保留全卷簡答頁的內容。" : "載入後會取代本課所有頁面的作答筆跡和解答註記。";
+    stagedImport.before = scope.items.map(item=>storedInk(keyFor(item)));
+    const message = oldVersion ? "載入後會取代第 1～14 頁的板書、註記和草稿，保留全卷簡答頁的內容。" : "載入後會取代本課所有頁面的板書、註記和草稿。";
     dialog("載入本課筆跡",`<p>${message}確定要繼續嗎？</p>
       <div class="dialog-actions"><button class="light" data-action="close">取消</button><button class="primary" data-action="restore">確定載入</button></div>`);
   } catch {
@@ -1340,10 +1630,18 @@ $("#open-file").addEventListener("change", async e => {
 function restore() {
   if (!stagedImport) return;
   flush();
+  if (course.items.some((item,i)=>stagedImport[i] && storedInk(keyFor(item))!==stagedImport.before[i])) {
+    stagedImport=null;
+    dialog("筆跡已變更","<p>確認期間，其他分頁已更新本課筆跡。這次沒有載入，請重新確認後再試。</p>");
+    return;
+  }
   course.items.forEach((item,i) => {
     if (!stagedImport[i]) return;
-    pages.set(keyFor(item),stagedImport[i]);
-    dirty.add(keyFor(item));
+    const id=keyFor(item);
+    forgetDraft(id);
+    loaded.set(id,stagedImport.before[i]);
+    pages.set(id,stagedImport[i]);
+    dirty.add(id);
   });
   stagedImport = null;
   renderQuestion(index);
@@ -1379,29 +1677,44 @@ modal.addEventListener("click", e => {
 document.addEventListener("pointerdown", e=>{
   if (!tools.hidden && !e.target.closest('#tools,[data-action="pen"],[data-action="erase"]')) closeTools();
 });
+let lastPageTap=null;
 document.addEventListener("click", e => {
   const button = e.target.closest("button[data-action]");
-  if (!button || button.disabled) return;
+  if (!button || button.disabled || ink.active) return;
   const {action, color, size, index:target, course:lesson} = button.dataset;
+  if(guideActions.includes(action)){
+    // Keyboard and assistive activation have no physical pointer sequence.
+    if(e.detail===0 && !e.pointerType)advanceGuide(Number(button.dataset.q),action);
+    return;
+  }
   if (action === "pen" || action === "erase") return toolMenu(button,action);
   closeTools();
   switch(action) {
     case "home": return home();
     case "list": return overview();
     case "unit": return overview(courses[target]);
-    case "go": return renderQuestion(Number(target),courses[lesson] || course);
+    case "go": {
+      const nextCourse=courses[lesson]||course;
+      if(nextCourse===course && Number(target)===index){
+        if(modal.open)modal.close();
+        return;
+      }
+      // Page numbers recenter after navigation. Don't interpret a double tap
+      // at the same physical position as a second, different page number.
+      if(button.closest("#numbers") && e.detail){
+        const now=performance.now();
+        if(lastPageTap && now-lastPageTap.time<360 &&
+          Math.hypot(e.clientX-lastPageTap.x,e.clientY-lastPageTap.y)<14)return;
+        lastPageTap={x:e.clientX,y:e.clientY,time:now};
+      }
+      return renderQuestion(Number(target),nextCourse);
+    }
     case "prev": return renderQuestion(index-1);
     case "next": return renderQuestion(index+1);
     case "color": ink.pen = color; ink.setMode("pen"); break;
     case "width": ink.width = Number(size); ink.setMode("pen"); break;
     case "size": ink.size = Number(size); ink.setMode("erase"); break;
     case "pan": ink.setMode(ink.mode === "pan"?"pen":"pan"); break;
-    case "step": {
-      const held=button.dataset.held;
-      delete button.dataset.held;
-      if (held && performance.now()-Number(held)<500 && e.detail) return;
-      return advanceGuide(Number(button.dataset.q));
-    }
     case "answer": toggleAll(); break;
     case "in": return setZoom(1);
     case "out": return setZoom(-1);
