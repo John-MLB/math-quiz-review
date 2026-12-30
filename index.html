@@ -452,6 +452,202 @@ dialog.overview {width:min(113rem,95vw); padding:3rem 3.4rem 2rem}
 #sheet:not(.tall) .extended > .panel + .panel .working {padding:0 98px 0 20px;justify-content:space-between}
 #sheet:not(.tall) .extended > .panel + .panel .formula {transform:scale(.9)}
 #sheet:not(.tall) .extended > .panel + .panel .division-space {flex-basis:216px}
+
+/* 四　六格各自比較、勾選，紙面和按鈕的位置不隨解答變動。 */
+.g7d-grid {display:grid; flex:1; min-height:0; grid-template-columns:repeat(3,1fr); grid-template-rows:repeat(2,1fr)}
+.g7d-grid .g7d-cell {position:relative; border-left:0}
+.g7d-grid .g7d-cell:nth-child(n+4) {border-top:2px dashed #c1d7d1}
+.g7d-grid .g7d-cell:not(:nth-child(3n+1)) {border-left:2px dashed #c1d7d1}
+.g7d-grid .question-number {position:absolute; top:13px; left:19px; width:42px; height:42px; font-size:27px}
+.g7d-cell .g7d-controls {position:absolute; top:67px; left:12px; width:56px}
+.g7d-cell .step-button {top:0; left:0}
+.g7d-cell .step-back {top:66px; left:1px}
+.g7d-fig {position:absolute; inset:6px 10px 55px 78px}
+.g7d-art {display:block; width:100%; height:100%; fill:none; stroke:none; color:var(--ink)}
+.g7d-art path {fill:none; stroke:currentColor; stroke-linejoin:round; stroke-linecap:round; stroke-width:2.4}
+.g7d-art .g7d-outline {stroke-width:3.4}
+.g7d-art .g7d-dim {stroke-dasharray:5 6; stroke-width:2}
+.g7d-art text {font-size:26px; font-weight:600; fill:currentColor; text-anchor:middle; dominant-baseline:central; stroke:white; stroke-width:6px; stroke-linejoin:round; paint-order:stroke}
+.g7d-art .solution path {stroke-width:4}
+.g7d-check,.g7d-reason {position:absolute; height:50px; bottom:4px; display:flex; align-items:center; justify-content:center}
+.g7d-check {left:3px; width:76px; color:#486866}
+.g7d-check .solution {position:absolute; top:3px; left:17px}
+.g7d-check .icon {width:42px; height:42px; stroke-width:3.5}
+.g7d-reason {left:78px; right:10px; white-space:nowrap; font-size:28px}
+.g7d-cell:nth-child(3n) .question-number {left:auto; right:19px}
+.g7d-cell:nth-child(3n) .g7d-controls {left:auto; right:12px}
+.g7d-cell:nth-child(3n) .g7d-check {left:auto; right:3px}
+.g7d-cell:nth-child(3n) :is(.g7d-fig,.g7d-reason) {left:10px; right:78px}
+
+/* 五　固定頂點、逐步示範及可手寫的比例圖。 */
+.g7d-construction {flex:1; min-height:0}
+.g7d-prompt {display:flex; flex:none; align-items:flex-start; gap:18px; padding:14px 28px 14px 30px}
+.g7d-prompt h2 {font-size:34px; line-height:1.42; font-weight:600; text-wrap:pretty}
+.g7d-construction .working {display:grid; grid-template-columns:535px minmax(0,1fr); grid-template-rows:1fr; align-items:center}
+.g7d-hints {padding:6px 0 6px 100px; font-size:30px; line-height:1.7}
+.g7d-hints .solution {white-space:nowrap}
+.g7d-paper {height:100%; min-height:0; position:relative}
+.g7d-paper .g7d-art {position:absolute; inset:0}
+.g7d-paper .g7d-art path {stroke-width:4.5}
+.g7d-paper .g7d-art text {font-size:34px; font-weight:650}
+
+/* 六之二～四：圖與題目固定，以下留給老師書寫。 */
+.panel.g7c-board {display:grid;flex:1;min-height:0}
+.g7c-compare {grid-template-rows:minmax(0,1fr) max(155px,30%)}
+.g7c-pairs {grid-template-rows:56px minmax(0,1fr) 68px max(145px,27%)}
+.g7c-display {position:relative;min-height:0}
+.g7c-display>.question-number {position:absolute;left:30px;top:18px}
+.g7c-fig {display:block;width:100%;height:100%}
+.g7c-fig text {text-anchor:middle;fill:var(--ink);font-weight:600}
+.g7c-options,.g7c-triangles {stroke:var(--ink);stroke-width:3.6;fill:#c8dfdf;stroke-linejoin:round}
+.g7c-labels {font-size:29px}
+.g7c-triangles {fill:#f5faf9;stroke-width:3.8}
+.g7c-letters {font:600 35px "Helvetica Neue",Arial,sans-serif}
+.g7c-overlay polygon {fill:currentColor;fill-opacity:.21;stroke:currentColor;stroke-width:5;stroke-linejoin:round;transform:rotate(var(--turn))}
+@media (prefers-reduced-motion:no-preference) {
+  .g7c-overlay.in-step polygon {animation:g7c-place .8s ease-in-out both}
+  @keyframes g7c-place {
+    from {transform:translate(var(--dx),var(--dy)) rotate(0deg)}
+    to {transform:translate(0px,0px) rotate(var(--turn))}
+  }
+}
+.g7c-edge {text-decoration:overline;text-decoration-thickness:2px;font-family:"Helvetica Neue",Arial,sans-serif}
+.g7c-given {display:flex;align-items:center;justify-content:center;white-space:pre;font-size:33px;font-weight:600;padding-top:8px}
+.g7c-prompt {display:flex;align-items:center;gap:22px;padding-left:30px}
+.g7c-prompt h2 {font-size:36px;line-height:1.4;white-space:nowrap;font-weight:600}
+.g7c-prompt .blank {min-width:112px;vertical-align:baseline}
+.g7c-board .g7c-work {min-height:0;padding:17px 30px 8px 107px}
+.g7c-board .g7c-work .step-button {left:26px}
+.g7c-board .g7c-work .step-back {left:27px}
+.g7c-notes {display:flex;flex-direction:column;align-items:flex-start;gap:4px;font-size:32px;line-height:1.55}
+.g7c-pairs .g7c-notes {font-size:34px;flex-direction:row;gap:65px}
+.g7c-notes>div {white-space:nowrap}
+
+/* 保持題圖及填答位置固定。紅字是學生要跟著寫的標記，兩組邊各有顏色。 */
+.g7c-pairs .g7c-fig {overflow:visible}
+.g7c-mark text {font:italic 700 38px "Helvetica Neue",Arial,sans-serif;fill:#c42f24;stroke:white;stroke-width:5;paint-order:stroke fill}
+.g7c-copy {opacity:0;transform-box:view-box;fill:#c33726;stroke:#c33726;stroke-width:4.6;stroke-linejoin:round}
+.g7c-copy path {fill-opacity:.12}
+.g7c-pairs[data-stage="1"] .g7c-copy {opacity:1}
+.g7c-paint-0 {--tone:#145fbd}
+.g7c-paint-1 {--tone:#b33920}
+.g7c-paint,.g7c-pairs .g7c-notes .solution {color:var(--tone)}
+.g7c-pairs .g7c-measure text {fill:var(--tone);stroke:white;stroke-width:4;paint-order:stroke fill;font-size:30px;font-weight:700}
+.g7c-fact {position:relative;isolation:isolate;display:inline-block;line-height:1.36}
+.g7c-focus {position:absolute;inset:-2px -9px;z-index:-1;background:#fff1af;border-radius:9px;box-shadow:inset 0 -4px var(--tone)}
+.g7c-pairs .g7c-work {padding-top:12px;gap:7px}
+.g7c-pairs .g7c-notes {line-height:1.45;gap:58px}
+.g7c-cue,.g7c-conclusion {font-weight:600;font-size:30px;line-height:1.55;color:#0d544c;white-space:nowrap}
+.revealed .g7c-cue,.g7c-conclusion {display:none}
+.revealed .g7c-conclusion {display:block}
+.g7c-replay {position:absolute;z-index:3;top:14px;right:23px;padding:7px 19px;height:59px;
+  background:#e5f5f2;color:#00665c;border:2px solid #79b6ad;font-size:27px;font-weight:650;border-radius:13px}
+.g7c-replay:active {background:#b9e1db}
+.g7c-pairs[data-stage="0"] .g7c-replay {display:none}
+@media(prefers-reduced-motion:no-preference) {
+  .g7c-paint.in-step .g7c-trace {animation:g7c-trace .75s ease-out}
+  @keyframes g7c-trace {from {stroke-dasharray:1;stroke-dashoffset:1}to {stroke-dasharray:1;stroke-dashoffset:0}}
+  .g7c-focus.in-step {animation:g7c-find .52s ease-out}
+  @keyframes g7c-find {from {clip-path:inset(0 100% 0 0)}to {clip-path:inset(0 -5px -2px 0)}}
+}
+
+/* 四上 第 7 單元。所有題圖都與筆跡共用題紙座標。 */
+.geometry7 .brief {padding:0 26px;gap:18px}
+.geometry7 .brief h1 {font-size:31px;letter-spacing:0;white-space:normal;line-height:1.3;text-wrap:balance}
+.geometry7[data-kind=g7-3] .brief h1 {font-size:28px}
+.geometry7 .brief :is(.points,.section-no) {flex:none}
+.geometry7 .brief .points {font-size:20px}
+.geometry7 .brief .section-no {padding:0 14px}
+.g7-heading {display:flex;align-items:flex-start;gap:15px;padding:19px 25px 15px 29px;flex:none}
+.g7-heading h2 {font-size:35px;line-height:1.54;font-weight:550;letter-spacing:.01em;text-wrap:pretty}
+.g7-heading .question-number {margin-top:3px}
+.g7-paren {display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;margin-left:-12px;font-size:35px;line-height:1.2}
+.g7-paren .solution {min-width:44px;text-align:center;font:650 38px/1 "Helvetica Neue","PingFang TC",sans-serif}
+.g7-truth .g7-heading {min-height:207px}
+.g7-truth .g7-heading h2 {font-size:36px}
+.g7-pair .working {padding:15px 19px 8px 101px}
+#sheet:not(.tall) .g7-pair>.panel+.panel .working {padding:15px 101px 8px 19px}
+.g7-lesson {display:flex;flex-direction:column;gap:12px}
+.g7-why,.g7-bank-reason {font-size:31px;line-height:1.48;font-weight:600;text-wrap:pretty}
+.g7-shape {display:block;width:100%;height:100%;overflow:visible}
+.g7-shape polygon,.g7-shape rect {stroke:var(--ink);stroke-width:3.5;fill:#eff7f5;stroke-linejoin:round}
+.g7-shape path {fill:none;stroke:currentColor;stroke-width:4;stroke-linejoin:round;stroke-linecap:round}
+.g7-shape text {fill:currentColor;font:600 28px "Helvetica Neue","PingFang TC","Microsoft JhengHei",sans-serif;text-anchor:middle}
+.g7-sketch {height:181px;display:block}
+.g7-choice .g7-heading {padding:14px 23px 9px 29px}
+.g7-choice .g7-heading h2 {font-size:32px;line-height:1.43}
+.g7-choice .g7-options {display:flex;align-items:center;flex:none;padding:2px 16px 13px 65px;gap:6px;font-size:31px;line-height:1.47;font-weight:550}
+.g7-options>div>div {display:flex;gap:8px;align-items:center;white-space:nowrap}
+.g7-options .g7-no {font-size:35px;line-height:1.24;position:relative;display:inline-block}
+.g7-ring {display:block;position:absolute;inset:2px -4px;border-radius:50%;border:4px solid currentColor;transform:rotate(-15deg)}
+.g7opt-2 .g7-shape {width:340px;height:180px;flex:none;margin-left:-18px;color:var(--ink)}
+.g7opt-2 .g7-shape text {font-size:34px}
+.g7-choice .working {padding-top:13px}
+.g7-choice .g7-why {font-size:30px}
+.g7-choice .g7opt-3 {padding-left:48px}
+.g7-choice .g7opt-3>div {font-size:30px}
+.g7-match {display:flex;flex-direction:column;flex:1;min-height:0}
+.g7-trio,.g7-types {display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+.g7-trio {height:48%;min-height:0}
+.g7-link-item {position:relative;text-align:center;padding:7px 10px 6px 78px}
+.g7-link-item :is(.question-number,.g7-link-tools) {position:absolute;left:17px;top:12px;width:45px;height:45px}
+.g7-link-item .g7-link-tools {left:11px;top:72px}
+.g7-link-item .step-button {left:0;top:0}
+.g7-link-item .step-back {left:1px;top:67px}
+.g7-link-item:last-child {padding:7px 78px 6px 10px}
+.g7-link-item:last-child .question-number {left:auto;right:17px}
+.g7-link-item:last-child .g7-link-tools {left:auto;right:22px}
+.g7-triangle {flex:1;min-height:0}
+.g7-triangle svg {overflow:hidden}
+.g7-evidence {line-height:42px;font-size:27px}
+.g7-link-space {position:relative;flex:1;min-height:0;padding:9px 0}
+.g7-link-space svg {display:block;width:100%;height:100%;overflow:visible}
+.g7-link-space svg>* {vector-effect:non-scaling-stroke;stroke-linecap:round}
+.g7-link-space line {stroke:currentColor;stroke-width:max(4px,.4rem)}
+.g7-link-space circle {fill:var(--ink);stroke:var(--ink);stroke-width:max(8px,.8rem)}
+.g7-types {background:#f3f9f7;border-block:2px solid #c9dedb}
+.g7-types>div {display:flex;align-items:center;justify-content:center;gap:18px;font-size:35px;font-weight:550;height:76px}
+.g7-types>div+div {border-left:2px solid #c9dedb}
+.g7-types span {color:var(--teal-deep);font-size:33px;font-weight:650}
+.g7-bank {display:grid;grid-template-columns:repeat(6,minmax(0,1fr));height:38%;max-height:300px;padding:3px 6px 6px;align-items:center;border-bottom:2px solid var(--line);background:white}
+.g7-bank svg {height:100%;min-height:0}
+.g7-bank .g7-shape text {font-size:28px;font-weight:650}
+.g7-bank svg polygon {fill:#fafdfc}
+.g7-compare .g7-heading {height:84px;padding:15px 16px 11px 29px}
+.g7-compare .g7-heading h2 {font-size:32px;white-space:nowrap}
+.g7-compare .g7-heading .question-number {margin-top:0}
+.g7-compare:has(>.panel:only-child) {grid-template-columns:1fr;grid-template-rows:1fr}
+.g7-bank-answer {font-size:35px;display:flex;align-items:baseline;gap:5px;margin:10px 0 0 -10px}
+.g7-bank-answer>span {width:186px;text-align:center;font-size:39px;line-height:1.35}
+.g7-bank-reason {font-size:30px}
+.answer-key.g7-key {grid-template-rows:repeat(9,1fr);padding:5px 23px}
+.g7-key .key-row {padding:3px 0;grid-template-columns:157px 1fr}
+.g7-key .key-row:nth-child(6) {border-top:3px double #555}
+.g7-key .key-row h2 {font-size:29px}
+.g7-key .key-row ol {grid-template-columns:repeat(var(--count),minmax(0,1fr))}
+.g7-key .key-row li {font-size:30px;gap:6px;font-weight:550}
+.g7-key .key-number {font-size:28px}
+.g7-key .key-row .solution {line-height:1.5}
+.g7-key .key-row:nth-child(3) .solution {font-size:28px}
+.g7-key .key-row:nth-child(2) .solution {font-family:Arial,"PingFang TC",sans-serif;font-size:34px}
+.g7-key .key-row:nth-child(n+5) li {font-size:28px}
+.g7-key .key-row:nth-child(n+8) li:last-child {font-size:26px}
+.g7-overview .chapter {padding:1rem 0}
+.g7-overview .chapter h3 {width:24rem}
+.g7-overview .chapter button {height:5.4rem;min-width:10.4rem;padding:0 .7rem}
+.g7-overview .chapter:last-child>div {display:grid;grid-template-columns:repeat(7,1fr);gap:.7rem}
+.g7-overview .chapter:last-child button {font-size:1.95rem;min-width:9.7rem}
+@media(orientation:portrait){
+  .g7-overview .chapter:last-child>div {grid-template-columns:repeat(4,1fr)}
+  .g7-overview .chapter:last-child button {font-size:2.6rem}
+}
+.tall .g7-compare {flex:1}
+.tall .g7-compare>.panel>.working {padding-left:102px}
+.tall .g7-compare .g7-heading {height:80px}
+.tall .g7-match .g7-trio {max-height:560px}
+.tall .g7-match .g7-types>div {height:108px}
+.tall .g7-key .key-row ol {grid-template-columns:repeat(3,minmax(0,1fr))}
+.tall .g7-key {grid-template-rows:2fr 2fr 2fr 2fr 1fr 2fr 1fr 2fr 2fr}
 </style>
 </head>
 <body>
@@ -764,6 +960,7 @@ function summaryPage(sections) {
   ).join("")}</div>`;
 }
 function exerciseHTML(page) {
+  if (page.geometry) return geometry7.render(page);
   const {section:s} = page;
   let content;
   switch(s.kind) {
@@ -775,6 +972,80 @@ function exerciseHTML(page) {
   }
   return `<div class="brief"><span class="section-no">第${s.order}大題</span><h1>${s.prompt}</h1>${s.note?`<span class="method-note">${s.note}</span>`:""}<span class="points">${s.points}</span>${clearButton()}</div>${content}`;
 }
+
+// 四上第 7 單元。題號、分頁與題圖由同一份資料組成，保留已發行課別的識別碼。
+const triangles7 = (() => {
+  const truth = [
+    ["一個直角三角形中，只有一個角是直角，另外兩個角是銳角。",true,"一個直角，另外兩個角都小於 90°。"],
+    ["如果三角形中最大的角是鈍角，這個三角形是鈍角三角形。",true,"有一個角大於 90°，就是鈍角三角形。"],
+    ["等腰三角形中，有兩條一樣長的底邊。",false,"兩條一樣長的邊叫作「腰」，另一條邊是底邊。"],
+    ["等腰直角三角形中的兩個底角都是直角。",false,"頂角是直角，兩個底角各是 45°。"],
+    ["透過移動或翻轉後可以完全疊合的兩個圖形，稱為全等圖形。",true,"翻轉後可以完全疊合，形狀和大小都相同。"],
+    ["兩個邊長一樣的正方形一定是全等圖形。",true,"兩個正方形的邊長一樣，大小也一定一樣。"]
+  ].map(([text,yes,why],i)=>({n:i+1,text,answer:yes?"○":"×",why}));
+  const choice = [
+    ["有一個三角形的三個角都小於 90 度，這個三角形是什麼三角形？",["銳角三角形","直角三角形","鈍角三角形","無法判斷。"],1,"三個角都是銳角，所以是銳角三角形。"],
+    ["用量角器和直尺量量看，下面的等腰三角形 ABC 中，哪一個角是頂角？",["∠A","∠B","∠C","以上皆是。"],2,"兩條等長的腰 AB 和 BC，交在 B 點。"],
+    ["如果甲圖形和乙圖形全等，下面敘述哪一個是錯誤的？",["甲和乙的形狀一樣","甲和乙的大小相同","甲和乙的對應角一樣大","甲和乙的對應邊不一樣長。"],4,"全等圖形的對應邊一樣長。題目要選錯誤的敘述。"],
+    ["如果丙和丁是全等圖形，丙是正三角形，那麼丁會是什麼圖形？",["正方形","等腰直角三角形","正三角形","不一定。"],3,"丙和丁的形狀、大小都一樣。丙是正三角形，丁也是。"]
+  ].map(([text,options,answer,why],i)=>({n:i+1,text,options,answer,why}));
+  const names=["鈍角三角形","銳角三角形","直角三角形"], codes=["ㄅ","ㄆ","ㄇ"];
+  // 原題的方向與比例。直角用精確的垂直向量，避免掃描歪斜影響判斷。
+  const link=[
+    [[55,167],[108,10],[239,103]],
+    [[59,5],[111,119],[223,169]],
+    [[53,86],[228,6],[200,171]],
+    [[40,20],[136,152],[224,88]],
+    [[40,151],[232,151],[232,38]],
+    [[26,153],[99,54],[258,79]]
+  ].map((pts,i)=>({n:i+1,pts,answer:[1,0,1,2,2,0][i]}));
+  const bank=[
+    {id:"A",pts:[[47,18],[47,168],[176.90381,93]]},
+    {id:"B",pts:[[13,153],[95,63],[165,126.777778]]},
+    {id:"C",pts:[[17,142],[111,49],[188,64]]},
+    {id:"D",pts:[[19,54],[78,119],[188,74]]},
+    {id:"E",pts:[[38,30],[92,138],[200,84]]},
+    {id:"F",pts:[[29,40],[177,48],[143,144]]}
+  ];
+  const classify=[
+    ["哪些是銳角三角形？",["A","F"],"三個角都是銳角。"],
+    ["哪些是直角三角形？",["B","E"],"有一個角是直角。"],
+    ["哪些是鈍角三角形？",["C","D"],"有一個角是鈍角。"],
+    ["哪個是正三角形？",["A"],"三條邊都一樣長。"],
+    ["哪個是等腰直角三角形？",["E"],"有一個直角，夾著直角的兩條邊等長。"]
+  ].map(([text,letters,why],i)=>({n:i+1,text,letters,why}));
+  const many=(count,g=0)=>Array.from({length:count},(_,i)=>({n:i+1,g}));
+  const groups=[classify,many(3,2),many(4,3),many(4,4)];
+  const sections = [
+    ["是非題","是非題。",2,12,truth],
+    ["選擇題","選擇題。",2,8,choice],
+    ["三角形連線","用三角板量量看，下圖分別是哪一種三角形？連到正確的名稱。",2,12,link],
+    ["找等腰三角形","下面三角形是等腰三角形的，在（　）裡打 ✓。",2,12,many(6)],
+    ["畫三角形","用三角板和直尺畫出指定的三角形。",4,12,many(3)],
+    ["看圖做做看","看圖做做看。",2,44,groups.flat()]
+  ].map(([name,prompt,pts,sum,questions],i)=>({kind:"g7-"+(i+1),order:"一二三四五六"[i],name,prompt,pts,sum,questions}));
+  const prompts = [
+    "用三角板和直尺量量看，再填入代號回答問題。",
+    "找出和左邊圖形全等的圖形，圈起來。",
+    "甲和乙是全等圖形，回答以下問題。",
+    "丙和丁是全等圖形，回答以下問題。"
+  ];
+  const items=[];
+  function paginate(sec,questionList,size,g=0){
+    for(let i=0;i<questionList.length;i+=size){
+      const questions=questionList.slice(i,i+size), start=i+1, end=i+questions.length;
+      const range=start===end?String(start):start+"–"+end;
+      const menu=g?g+"（"+range+"）":sec===4?"全題":range+" 題";
+      items.push({geometry:true,section:sections[sec-1],sec,g,start,questions,range,menu,
+        id:"s"+sec+(g?"-p"+g:"")+"-q"+start+"-"+end});
+    }
+  }
+  sections.slice(0,5).forEach((s,i)=>paginate(i+1,s.questions,[2,2,3,6,1][i]));
+  groups.forEach((qs,i)=>paginate(6,qs,i?1:2,i+1));
+  items.push({geometry:true,id:"summary",section:{kind:"summary",name:"全卷簡答"},sections,questions:[]});
+  courses.push({id:"g4a-07-triangles",unit:"第 7 單元",title:"三角形與全等",sections,items});
+  return {truth,choice,names,codes,link,bank,classify,groups,sections,prompts};
+})();
 
 // Inline line icons keep both rails available without a network or icon font.
 const symbols = {
@@ -803,6 +1074,545 @@ const symbols = {
   hand:'<path d="M5.5 13.1V6a1.55 1.55 0 0 1 3.1 0v5-7a1.6 1.6 0 0 1 3.2 0v7-6a1.6 1.6 0 0 1 3.2 0v6.5V8a1.6 1.6 0 0 1 3.2 0v5.5l1.2-1.7a1.7 1.7 0 0 1 2.8 2L18 20a5.8 5.8 0 0 1-4.3 2h-3.4c-2.6 0-4.2-1.6-5.4-4L2 12.7a1.55 1.55 0 0 1 2.6-1.6Z"/>'
 };
 const icon = name => `<svg aria-hidden="true" class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${symbols[name]}</svg>`;
+
+// 四、五　依角度與邊長重建題圖。圖上標的是題目的公分數，投影時等比縮放。
+const u7Draw = (() => {
+  const triangles = [
+    {angles:[50,90,40], reason:'三個角都不同'},
+    {angles:[70,60,50], reason:'三個角都不同'},
+    {angles:[100,40,40], reason:'兩底角都是 40°', yes:true},
+    {sides:[6,6], reason:'兩腰都是 6 公分', yes:true},
+    {sides:[3,2,4], reason:'三條邊長都不同'},
+    {sides:[4,4], reason:'兩腰都是 4 公分', yes:true}
+  ];
+  const briefFour = n => triangles[n-1].yes ? '✓' : '';
+  const rad = deg => Math.PI*deg/180;
+  const path = points => 'M'+points.join('L');
+  const stroke = (points,cls='') => '<path class="'+cls+'" d="'+path(points)+'"/>';
+  const label = (x,y,text) => '<text x="'+x+'" y="'+y+'">'+text+'</text>';
+  const dimension = (x,y,text) => '<rect x="'+(x-35)+'" y="'+(y-14)+'" width="70" height="28" fill="white"/>'+label(x,y,text);
+  const group = (step,body) => '<g class="solution" data-step="'+step+'">'+body+'</g>';
+  const arc = (p,a,b,r=27) => {
+    const on = theta => [p[0]+r*Math.cos(rad(theta)),p[1]+r*Math.sin(rad(theta))];
+    return '<path d="M'+on(a)+' A'+r+' '+r+' 0 0 1 '+on(b)+'"/>';
+  };
+  const outline = pts => '<path class="g7d-outline" d="'+path(pts)+'Z"/>';
+  const bulge = (a,b,via) => '<path class="g7d-dim" d="M'+a+'Q'+via+' '+b+'"/>';
+  // Horizontal bases. Every vertex and arc comes from the given base angles.
+  function angleProblem(n){
+    const [apex,alpha,beta]=triangles[n-1].angles;
+    const height=[164,165,119][n-1], floor=n===3?154:177;
+    const u=height/Math.tan(rad(alpha)),v=height/Math.tan(rad(beta));
+    const left=n===1?57:160-(u+v)/2;
+    const a=[left+u,floor-height],b=[left,floor],c=[left+u+v,floor];
+    const top=arc(a,beta,180-alpha,28);
+    const corner=alpha===90 ? stroke([[left,floor-18],[left+18,floor-18],[left+18,floor]]) : arc(b,-alpha,0);
+    const end=arc(c,180,180+beta);
+    const values = [
+      n===3?'':label(a[0]+(n===1?30:6),a[1]+(n===1?84:63),apex+'°'),
+      alpha===90?'':label(left+(n===2?57:72),floor-19,alpha+'°'),
+      label(c[0]-(n===2?64:73),floor-19,beta+'°')
+    ];
+    return outline([a,b,c])+(n===3?'':top)+corner+end+values.join('')+
+      group(1,(n===3?'':top)+corner+end+values.join(''));
+  }
+  function sideProblem(n){
+    const lengths=triangles[n-1].sides;
+    let a,b,c,dimensions,emphasis;
+    if(n===4) {
+      a=[63,45];b=[196,45];c=[196,178];
+      dimensions=bulge(a,b,[129.5,7])+bulge(b,c,[236,111.5])+
+        dimension(129.5,21,lengths[0]+' cm')+dimension(246,112,lengths[1]+' cm');
+      emphasis=stroke([a,b,c]);
+    } else if(n===5) {
+      // AB = 3, BC = 2, AC = 4. Projection of AC onto AB is 3.5 cm.
+      a=[43,43];b=[187,43];c=[211,43+Math.sqrt(4**2-3.5**2)*48];
+      dimensions=bulge(a,b,[115,9])+bulge(b,c,[246,76])+bulge(c,a,[98,153])+
+        dimension(115,20,lengths[0]+' cm')+dimension(253,85,lengths[1]+' cm')+dimension(98,138,lengths[2]+' cm');
+      emphasis=stroke([a,b,c,a]);
+    } else {
+      a=[65,145];b=[160,50];c=[255,145];
+      dimensions=bulge(a,b,[87,64])+bulge(b,c,[233,64])+
+        label(69,67,lengths[0]+'公分')+label(251,67,lengths[1]+'公分');
+      emphasis=stroke([a,b,c]);
+    }
+    const corner=n===4?stroke([[179,45],[179,62],[196,62]]):'';
+    return dimensions+outline([a,b,c])+corner+group(1,emphasis);
+  }
+  function four(){
+    return '<div class="g7d-grid">'+triangles.map((q,i)=>{
+      const n=i+1;
+      const check=q.yes?'<span class="solution" data-step="2" data-part="tick">'+icon('check')+'</span>':'';
+      return '<section class="panel g7d-cell">'+num(n)+
+        '<div class="g7d-controls">'+stepButton(i,n)+'</div>'+
+        '<div class="g7d-fig"><svg class="g7d-art" viewBox="0 0 320 190" role="img" aria-label="第 '+n+' 題三角形">'+
+          (n<=3?angleProblem(n):sideProblem(n))+'</svg></div>'+
+        '<div class="g7d-check"><svg width="76" height="50" viewBox="0 0 76 50" aria-hidden="true"><path d="M15 6Q-2 25 15 44M61 6Q78 25 61 44" fill="none" stroke="currentColor" stroke-width="3"/></svg>'+check+'</div>'+
+        '<div class="g7d-reason"><span class="solution" data-step="2" data-part="reason">'+q.reason+'</span></div></section>';
+    }).join('')+'</div>';
+  }
+
+  const tasks=[
+    {text:'以 A 為頂點，畫出∠A 為頂角、兩腰為 3 公分的等腰三角形。',
+     brief:'兩腰各 3 公分',lines:['從 A 畫一條 3 公分的腰。','從 A 再畫另一條 3 公分的腰。','連接兩端，畫出底邊。']},
+    {text:'以 A 為頂點，畫出∠A 為直角，<br>且直角的兩邊分別為 4 公分、6 公分的直角三角形。',
+     brief:'直角邊 4、6 公分',lines:['從 A 向上畫 4 公分。','用三角板在 A 畫直角。','向右畫 6 公分。','連接兩端，畫出斜邊。']},
+    {text:'以 A 為頂點，畫出∠A 為頂角，<br>且∠A 為直角、兩腰為 5 公分的等腰直角三角形。',
+     brief:'直角兩邊各 5 公分',lines:['從 A 向左上畫 5 公分。','用三角板在 A 畫直角。','向右上畫 5 公分。','連接兩端，畫出斜邊。']}
+  ];
+  const briefFive=n=>tasks[n-1].brief;
+  function construction(n) {
+    const unit=74;
+    let a,b,c,first,second,corner='',name;
+    if(n===1){
+      const at=deg=>[370+3*unit*Math.sin(rad(deg)),60+3*unit*Math.cos(rad(deg))];
+      a=[370,60]; b=at(-27); c=at(19); name=[370,27];
+      first=label(246,143,'3 公分');
+      second=label(480,150,'3 公分')+arc(a,71,117,42);
+    }else if(n===2){
+      a=[138,330]; b=[a[0],a[1]-4*unit]; c=[a[0]+6*unit,a[1]]; name=[108,340];
+      first=label(69,180,'4 公分'); second=label(360,367,'6 公分');
+      corner=stroke([[138,302],[166,302],[166,330]])+stroke([a,[184,330]]);
+    }else{
+      const u=5*unit/Math.SQRT2;
+      a=[370,312]; b=[370-u,312-u]; c=[370+u,312-u]; name=[370,356];
+      first=label(175,209,'5 公分'); second=label(565,209,'5 公分');
+      corner=stroke([[350,292],[370,272],[390,292]])+stroke([a,[404,278]]);
+    }
+    const middle=corner?group(2,corner):'';
+    return group(1,stroke([a,b])+first)+middle+group(corner?3:2,stroke([a,c])+second)+
+      group(corner?4:3,stroke([b,c]))+
+      '<circle cx="'+a[0]+'" cy="'+a[1]+'" r="6" fill="currentColor"/>'+label(...name,'A');
+  }
+  function five(n){
+    const task=tasks[n-1];
+    const hints=task.lines.map((line,i)=>'<div class="solution" data-step="'+(i+1)+'">'+line+'</div>').join('');
+    return '<section class="panel g7d-construction"><div class="g7d-prompt">'+num(n)+'<h2>'+task.text+'</h2></div>'+
+      '<div class="working dots">'+stepButton(0,n)+'<div class="g7d-hints">'+hints+'</div>'+
+      '<div class="g7d-paper"><svg class="g7d-art" role="img" aria-label="以 A 為頂點作圖" viewBox="0 0 740 390">'+
+      construction(n)+'</svg></div></div></section>';
+  }
+  return {four,five,briefFour,briefFive};
+})();
+
+// 六之二～四。先依頂點和剛體旋轉構圖，再從相同資料標示對應處並填答。
+const u7Congruent = (() => {
+  const edge = name => '<span class="g7c-edge">'+name+'</span>';
+  const part = (step,body,tag='span') =>
+    '<'+tag+' class="solution" data-step="'+step+'">'+body+'</'+tag+'>';
+  const work = (n,notes) => '<div class="working dots g7c-work">'+stepButton(0,n)+
+    '<div class="g7c-notes">'+notes.join('')+'</div></div>';
+  const matches = [
+    {shape:'-113,-60 113,-60 -113,60', angle:50, option:0,
+     other:'-90,-90 -90,90 90,90', why:'右圖夾著直角的兩邊等長，題圖的兩邊不等長。'},
+    {shape:'-111,68 -55,-68 111,-68 55,68', angle:90, option:0,
+     other:'-86,53 -42,-53 86,-53 42,53', why:'右圖比較小，和題圖的大小不同。'},
+    {shape:'-97,-32 -32,-32 -32,-97 32,-97 32,-32 97,-32 97,97 32,97 32,32 -32,32 -32,97 -97,97', angle:90, option:1,
+     other:'-97,-32 -32,-32 -32,-97 97,-97 97,97 -32,97 -32,32 -97,32',
+     why:'題圖轉過去後，凹口朝左，左圖沒有這個凹口。'}
+  ];
+  const optionName = i => ['左圖','右圖'][i];
+  function comparison(n) {
+    const {shape,angle,option,other,why} = matches[n-1];
+    const x = [624,1032], y = 152;
+    // A right triangle's bounding box shifts when it is rotated about its centre.
+    const offsetY=n===1?32:0;
+    const poly = (points,cx,turn=0) =>
+      '<polygon points="'+points+'" transform="translate('+cx+' '+(y+(turn?offsetY:0))+') rotate('+turn+')"/>';
+    const target = x[option];
+    const fig = '<svg class="g7c-fig" viewBox="0 0 1280 351" role="img" aria-label="題圖和右側的兩個選項">'+
+      '<path d="M413 13V337" stroke="#9abcb7" stroke-width="2.5" stroke-dasharray="8 8"/>'+
+      '<g class="g7c-options">'+poly(shape,221)+x.map((cx,i)=>i===option?poly(shape,cx,angle):poly(other,cx)).join('')+'</g>'+
+      '<g class="g7c-labels"><text x="221" y="331">題圖</text><text x="'+x[0]+'" y="331">左圖</text><text x="'+x[1]+'" y="331">右圖</text></g>'+
+      '<g class="solution g7c-overlay" data-step="1" transform="translate('+target+' '+(y+offsetY)+')" style="--dx:'+(221-target)+'px;--dy:'+(-offsetY)+'px;--turn:'+angle+'deg">'+
+      '<polygon points="'+shape+'"/></g>'+
+      part(2,'<ellipse cx="'+target+'" cy="'+y+'" rx="171" ry="139" fill="none" stroke="currentColor" stroke-width="5"/>','g')+'</svg>';
+    return '<section class="panel g7c-board g7c-compare"><div class="g7c-display">'+num(n)+fig+'</div>'+
+      work(n,[part(1,'把題圖轉一轉，移到選項上比一比。'),part(2,optionName(option)+'能完全疊合。'+why)])+'</section>';
+  }
+  const radians = d => d*Math.PI/180;
+  const polar = ([x,y],l,a) => [x+l*Math.cos(a),y+l*Math.sin(a)];
+  const rotate = (p,a) => polar([0,0],Math.hypot(...p),Math.atan2(p[1],p[0])+a);
+  const plus = ([x,y],[dx,dy]) => [x+dx,y+dy];
+  // Draw the second triangle using exactly the same distances and angles.
+  function diagrams(group) {
+    if(group===3) {
+      const base=4.4, s=32, x=(7*7+base*base-5*5)/(2*base), h=Math.sqrt(49-x*x);
+      const angle=-Math.atan2(x-base,h);
+      const B=[379,212],E=[916,206], a=[-base*s,0], c=[(x-base)*s,-h*s];
+      return {A:plus(B,a),B,C:plus(B,c),D:plus(E,rotate(a,angle)),E,F:plus(E,rotate(c,angle))};
+    }
+    const delta=radians(15),s=44;
+    const t=Math.atan2(5*Math.sin(delta),8-5*Math.cos(delta));
+    const b=polar([0,0],8*s,Math.PI-t), c=polar([0,0],5*s,Math.PI-t-delta);
+    const A=[467,54], D=[1035,193];
+    return {A,B:plus(A,b),C:plus(A,c),D,E:plus(D,rotate(b,radians(45))),F:plus(D,rotate(c,radians(45)))};
+  }
+  const mappings = {
+    3:[
+      {ask:v=>'點 B 的對應點是點 '+v[0]+'。',parts:[['B','E']]},
+      {ask:v=>edge('AB')+' 的對應邊是 '+v[0]+'。',parts:[['AB','DE']]},
+      {ask:v=>'∠C 的對應角是 ∠'+v[0]+'。',parts:[['∠C','∠F']]},
+      {ask:v=>edge('EF')+' 是 '+v[0]+' 公分，'+edge('DF')+' 是 '+v[1]+' 公分。',parts:[['EF','BC',5],['DF','AC',7]]}
+    ],
+    4:[
+      {ask:v=>'點 B 的對應點是點 '+v[0]+'，點 F 的對應點是點 '+v[1]+'。',parts:[['B','E'],['F','C']]},
+      {ask:v=>'丙三角形中，∠'+v[0]+' 是 15 度。',parts:[['∠D','∠A']]},
+      {ask:v=>'∠C 的對應角是 ∠'+v[0]+'。',parts:[['∠C','∠F']]},
+      {ask:v=>edge('DE')+' 是 '+v[0]+' 公分，'+edge('AC')+' 是 '+v[1]+' 公分。',parts:[['DE','AB',8],['AC','DF',5]]}
+    ]
+  };
+  const label = item => item.length===2&&item[0]!=='∠'?edge(item):item;
+  // 空格前已印了角符號，獨立的簡答仍須標示角。
+  const answer = ([,other,length],brief=false) => length ? length+(brief?' 公分':'') : label(brief ? other : other.replace('∠',''));
+  function briefAnswer(group,n){
+    if(group===2)return optionName(matches[n-1].option);
+    return mappings[group][n-1].parts.map(p=>answer(p,true)).join('、');
+  }
+  function highlight(P,key,group) {
+    const [x,y]=P[key.at(-1)];
+    if(key.length===1)return '<circle cx="'+x+'" cy="'+y+'" r="10" fill="currentColor"/>';
+    if(key[0]!=='∠')return '<path class="g7c-trace" pathLength="1" d="M'+P[key[0]]+'L'+P[key[1]]+'" stroke="currentColor" stroke-width="8" stroke-linecap="round"/>';
+    const id=key[1], tri='ABC'.includes(id)?'ABC':'DEF';
+    const [a,b]=[...tri].filter(k=>k!==id).map(k=>Math.atan2(P[k][1]-y,P[k][0]-x));
+    const sweep=Math.sin(b-a)>0?1:0, r='AD'.includes(id)?79:group===4?51:43;
+    const d='M'+[x,y]+' L'+polar([x,y],r,a)+' A'+[r,r]+' 0 0 '+sweep+' '+polar([x,y],r,b)+' Z';
+    return '<path d="'+d+'" stroke="currentColor" stroke-width="4" fill="currentColor" fill-opacity=".18" stroke-linejoin="round"/>';
+  }
+  // 每個問句依序包含「找對應、回看條件（若要求邊長）、填空」。
+  // 第一次疊合後逐點標記，同組後續小題直接用第一步核對三個點。
+  const pairs=[['A','D'],['B','E'],['C','F']];
+  const sequence=(n,i)=>{
+    const find=(n===1?5:2)+i*(n===4?3:2);
+    return {find,read:n===4?find+1:find,fill:find+(n===4?2:1)};
+  };
+  const diff=([x,y],[u,v])=>[x-u,y-v];
+  const names=g=>g===3?['甲','乙']:['丙','丁'];
+  const plusText=(xy,content)=>`<text x="${xy[0]}" y="${xy[1]}">${content}</text>`;
+  function chart(group,n,parts) {
+    const P=diagrams(group),third=group===3;
+    const offsets=third?[[-25,11],[23,14],[-6,-16],[-25,11],[23,14],[1,-15]]:
+      [[24,6],[-25,5],[0,37],[25,12],[-22,-7],[-8,37]];
+    // 和原卷手寫位置相同，保留印刷的 ABC，另以紅字標在外側。
+    const labels=third?[[-62,11],[60,14],[32,-16]]:[[61,6],[-25,53],[-37,37]];
+    const triangle=ids=>[...ids].map(id=>P[id]).join(' ');
+    const center=ids=>[0,1].map(axis=>[...ids].reduce((v,k)=>v+P[k][axis],0)/3);
+    const origin=center('ABC'),delta=diff(center('DEF'),origin);
+    const slope=([x,y])=>Math.atan2(y,x);
+    const a=slope(diff(P.E,P.D))-slope(diff(P.B,P.A));
+    const turn=Math.atan2(Math.sin(a),Math.cos(a));
+    const dot=(p,r)=>`<circle cx="${p[0]}" cy="${p[1]}" r="${r}"/>`;
+    const marks=pairs.map(([to,from],i)=>{
+      const at=plus(P[to],labels[i]),source=plus(P[from],offsets[3+i]);
+      return `<g class="solution g7c-mark" data-step="${n===1?2+i:1}" data-from="${source}" data-to="${at}" data-pin="${P[to]}">
+         ${plusText(at,from)}</g>`
+    }).join('');
+    const strokes=parts.map(([a,b,len],i)=>{
+      const {find,read,fill}=sequence(n,i);
+      const style='g7c-paint g7c-paint-'+i;
+      const pair=`<g class="solution ${style}" data-step="${find}">${highlight(P,a,group)}${highlight(P,b,group)}</g>`;
+      if(!len)return pair;
+      const spots=third?{BC:[501,141],AC:[228,108],DF:[753,116],EF:[1014,139]}:
+                        {AB:[215,86],DE:[944,83],AC:[482,151],DF:[921,237]};
+      const distance=(id,step)=>`<g class="solution g7c-measure ${style}" data-step="${step}">${plusText(spots[id],len+' 公分')}</g>`;
+      return pair+distance(b,read)+distance(a,fill);
+    }).join('');
+    return `<svg class="g7c-fig" viewBox="0 0 1160 256" role="img" aria-label="${names(group).join('和')}兩個全等三角形">
+      <g class="g7c-triangles"><polygon points="${triangle('ABC')}"/><polygon points="${triangle('DEF')}"/></g>
+      <g class="g7c-names" font-size="${third?31:28}">${third?plusText([337,178],'甲')+plusText([865,176],'乙'):plusText([282,169],'丙')+plusText([830,147],'丁')}</g>
+      <g class="g7c-letters">${[...'ABCDEF'].map((id,k)=>plusText(plus(P[id],offsets[k]),id)).join('')}</g>
+      <g class="solution g7c-fit" data-step="1" data-anchor="${origin}" data-shift="${delta}" data-turn="${turn}">
+        <g class="g7c-copy"><path d="M${triangle('ABC')}Z"/>${pairs.map(([id])=>dot(P[id],8)).join('')}</g>
+      </g>
+      ${strokes}${marks}
+    </svg>`;
+  }
+  function givenLine(group,n,parts){
+    const givens=group===3?[['AC',7],['BC',5]]:[['∠D',15],['AB',8],['DF',5]];
+    return givens.map(([id,len])=>{
+      const i=parts.findIndex(([a,b,l])=>l?b===id:a===id&&id==='∠D');
+      const focus=i<0?'':`<span class="solution g7c-focus g7c-paint-${i}" data-step="${sequence(n,i).read}"></span>`;
+      return `<span class="g7c-fact">${focus}${label(id)} 是 ${len} ${id[0]==='∠'?'度':'公分'}</span>`;
+    }).join('，')+'。';
+  }
+  function correspondence(group,n) {
+    const {ask,parts}=mappings[group][n-1];
+    const [left,right]=names(group);
+    const cues=[
+      n===4?`先在${left}圖標出對應點。邊長要從題目找，不用尺量！`:
+        `請拿起筆，跟老師在${left}圖的 A、B、C 旁標出對應點。`,
+      n===1?`把${right}圖轉一轉，疊到${left}圖上。哪些點重合了？`:
+      n===4?`看左圖的標記，${edge(parts[0][0])} 的兩個端點各對到哪個點？`:
+        `請核對${left}圖的三個標記，再看這一題要找什麼。`
+    ];
+    if(n===1)pairs.forEach(([to,from],i)=>{
+      cues[2+i]=`${from} 和 ${to} 重合。請跟老師在 ${to} 旁邊寫上 ${from}。`;
+    });
+    const fills=parts.map((p,i)=>'<span class="blank">'+part(sequence(n,i).fill,answer(p))+'</span>');
+    const notes=parts.map(([a,b,l],i)=>{
+      const {find,read,fill}=sequence(n,i);
+      let line='';
+      if(l){
+        cues[find]=`${a[0]} 對到 ${b[0]}，${a[1]} 對到 ${b[1]}，所以 ${edge(a)} 和 ${edge(b)} 一樣長。`;
+        cues[read]=`回到題目，找出 ${edge(b)} 的長度。那 ${edge(a)} 是幾公分？`;
+        cues[fill]=i===0?`全等圖形的對應邊一樣長。換你找 ${edge(parts[1][0])} 的對應邊！`:
+          '先標對應點，再找對應邊。用題目給的邊長作答，不用尺量！';
+        line=part(find,edge(a)+' ＝ '+edge(b))+part(fill,' ＝ '+l+' 公分');
+      }else if(a.length===1){
+        cues[find]=`看${left}圖，和 ${a} 標在一起的是哪一個點？`;
+        cues[fill]=`點 ${a} 和點 ${b} 是對應點。`;
+        line=part(find,'點 '+a+' ↔ 點 '+b);
+      }else if(a[0]==='∠'){
+        cues[find]=`看頂點，${a[1]} 和哪一個點對應？`;
+        cues[fill]=a==='∠D'?'題目給了 ∠D 是 15 度，所以 ∠A 也是 15 度。':'全等圖形的對應角一樣大。';
+        line=part(find,a+' ＝ '+b)+(a==='∠D'?part(fill,' ＝ 15°'):'');
+      }else{
+        cues[find]='A 對到 D，B 對到 E。把 D、E 連起來，得到哪一條邊？';
+        cues[fill]='先找兩個端點的對應點，就能找出對應邊。';
+        line=part(find,edge(a)+' ↔ '+edge(b));
+      }
+      return `<div class="g7c-paint-${i}">${line}</div>`;
+    }).join('');
+    const full=n===4?'先標對應點，再找對應邊。用題目給的邊長作答，不用尺量！':
+      n===1?`請跟老師在${left}圖標好三個對應點。`:cues.at(-1);
+    return `<section class="panel g7c-board g7c-pairs" data-stage="0">
+      <div class="g7c-given">${givenLine(group,n,parts)}</div>
+      <div class="g7c-display">${chart(group,n,parts)}</div>
+      <div class="g7c-prompt">${num(n)}<h2>${ask(fills)}</h2></div>
+      <div class="working dots g7c-work">
+        ${stepButton(0,n)}
+        <div class="g7c-cue" aria-live="polite">${cues.map((msg,i)=>`<div data-phase="${i}" ${i?'hidden':''}>${msg}</div>`).join('')}</div>
+        <div class="g7c-conclusion">${full}</div>
+        <div class="g7c-notes">${notes}</div>
+        <button class="g7c-replay" data-action="overlay" aria-label="重播兩個三角形疊合動畫">再疊一次</button>
+      </div></section>`;
+  }
+  const xy=s=>s.split(',').map(Number);
+  const translate=([x,y])=>'translate('+x+'px,'+y+'px)';
+  // 用同一個平移量、旋轉角和旋轉中心移動三個頂點。字母保持正向。
+  function stopMotion(panel){
+    for(const el of panel.querySelectorAll('.g7c-copy,.g7c-mark text')){
+      el.getAnimations().forEach(anim=>anim.cancel());
+    }
+  }
+  function move(panel,one=-1) {
+    stopMotion(panel);
+    const fit=panel.querySelector('.g7c-fit'),copy=fit.firstElementChild;
+    const origin=xy(fit.dataset.anchor),shift=xy(fit.dataset.shift),turn=+fit.dataset.turn;
+    const options={duration:one<0?1650:1060,easing:'cubic-bezier(.35,0,.22,1)'};
+    if(matchMedia('(prefers-reduced-motion: reduce)').matches){
+      if(one<0)copy.animate([{opacity:1},{opacity:1}],{duration:650});
+      return;
+    }
+    const scale=(v,s)=>v.map(x=>x*s);
+    if(one<0){
+      copy.style.transformOrigin=origin.map(x=>x+'px').join(' ');
+      copy.animate([
+        {transform:translate(shift)+' rotate('+turn+'rad)',opacity:1,offset:0},
+        {transform:translate([0,0])+' rotate(0rad)',opacity:1,offset:.88},
+        {transform:translate([0,0])+' rotate(0rad)',opacity:panel.dataset.stage==='1'?1:0}
+      ],options);
+    }
+    panel.querySelectorAll('.g7c-mark').forEach((m,i)=>{
+      if(!m.classList.contains('in-step')||one>=0&&one!==i)return;
+      const pin=xy(m.dataset.pin),to=xy(m.dataset.to),source=xy(m.dataset.from);
+      const point=t=>plus(plus(origin,scale(shift,t)),rotate(diff(pin,origin),turn*t));
+      const startOffset=diff(source,point(1)),endOffset=diff(to,pin);
+      const frames=Array.from({length:41},(_,j)=>{
+        const t=1-j/40;
+        const label=plus(point(t),plus(scale(startOffset,t),scale(endOffset,1-t)));
+        return {transform:translate(diff(label,to)),offset:.88*j/40};
+      });
+      frames.push({transform:translate([0,0]),offset:1});
+      m.querySelector('text').animate(frames,options);
+    });
+  }
+  function present(panel,pos){
+    const before=Number(panel.dataset.stage);
+    if(pos===before)return;
+    stopMotion(panel);
+    panel.dataset.stage=pos;
+    panel.querySelectorAll('[data-phase]').forEach(el=>el.hidden=Number(el.dataset.phase)!==pos);
+    if(pos>before){
+      if(pos===1)move(panel);
+      else if(panel.querySelector('.g7c-mark[data-step="'+pos+'"]'))move(panel,pos-2);
+    }
+  }
+  // 舊版只留下「標示、填答」。插入教學步驟後，舊註記跟著原本的解題時機出現。
+  function alignNotes(page,item,version) {
+    if(!item?.geometry||item.sec!==6||![3,4].includes(item.g))return page;
+    page.pointSteps=2;
+    if(!version)for(const op of page.guided.actions){
+      const seq=sequence(item.start,Math.floor((op.at-1)/2));
+      op.at=op.at%2?seq.find:seq.fill;
+    }
+    return page;
+  }
+  return {render:(group,n)=>group===2?comparison(n):correspondence(group,n),briefAnswer,present,move,alignNotes};
+})();
+
+// 第七單元。題目與提示用 HTML，幾何標記跟隨等比縮放的 SVG。
+const geometry7=(()=>{
+  const t=triangles7;
+  const circle=n=>String.fromCodePoint(0x245f+n);
+  const step=(n,body,cls="",props="")=>`<span class="solution ${cls}" data-step="${n}" ${props}>${body}</span>`;
+  const svg=(w,h,body,label)=>`<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${label}" class="g7-shape">${body}</svg>`;
+  const solution=(n,body,q)=>`<g class="solution" data-step="${n}"${q===undefined?"":' data-q="'+q+'"'}>${body}</g>`;
+  const triangle=p=>`<polygon points="${p.join(' ')}"/>`;
+  const path=d=>`<path d="${d}"/>`;
+  const note=(x,y,str)=>`<text x="${x}" y="${y}">${str}</text>`;
+  // 每個弧及直角方記號均依照該頂點的兩邊定向。
+  function angle(pts,index,r,right=false){
+    const v=pts[index], a=pts[(index+1)%3], b=pts[(index+2)%3];
+    const scale=p=>r/Math.hypot(p[0]-v[0],p[1]-v[1]);
+    const offset=p=>p.map((z,i)=>(z-v[i])*scale(p));
+    const u=offset(a),w=offset(b),to=(d,e=[0,0])=>v.map((x,i)=>x+d[i]+e[i]);
+    const dir=u[0]*w[1]-u[1]*w[0]>0?1:0;
+    return path(right?`M${to(u)}L${to(u,w)}L${to(w)}`:`M${to(u)}A${r} ${r} 0 0 ${dir} ${to(w)}`);
+  }
+  function tick(a,b,r=9){
+    const x=(a[0]+b[0])/2,y=(a[1]+b[1])/2,s=r/Math.hypot(b[0]-a[0],b[1]-a[1]);
+    const dx=(b[1]-a[1])*s,dy=(a[0]-b[0])*s;
+    return path(`M${x-dx},${y-dy}L${x+dx},${y+dy}`);
+  }
+  const allAngles=(p,r)=>p.map((_,i)=>angle(p,i,r)).join("");
+  const legs=p=>tick(p[0],p[1])+tick(p[1],p[2]);
+  function sketch(n){
+    const pts=[
+      [[136,23],[136,158],[357,158]],
+      [[60,148],[253,37],[405,148]],
+      [[123,154],[234,17],[345,154]],
+      [[95,153],[235,13],[375,153]]
+    ][n-1];
+    let base,marks;
+    if(n===1){
+      base=triangle(pts);
+      marks=angle(pts,1,22,true)+angle(pts,0,36)+angle(pts,2,50)+note(87,133,"90°");
+    }else if(n===2){
+      base=triangle(pts);marks=angle(pts,1,41)+note(236,126,"鈍角");
+    }else if(n===3){
+      base=triangle(pts);marks=legs(pts)+note(138,78,"腰")+note(328,78,"腰")+note(234,181,"底邊");
+    }else if(n===4){
+      base=triangle(pts);marks=angle(pts,1,22,true)+angle(pts,0,37)+angle(pts,2,37)+
+        note(166,141,"45°")+note(304,141,"45°")+note(235,87,"90°");
+    }else if(n===5){
+      base=triangle([[42,148],[42,33],[170,148]])+triangle([[419,148],[419,33],[291,148]]);
+      marks=path("M195 95H266M249 81L266 95L249 109")+note(230,64,"翻轉");
+    }else{
+      base=`<rect x="70" y="30" width="128" height="128"/><rect x="272" y="30" width="128" height="128"/>`;
+      marks=[70,272].map(x=>path(`M${x} 158h128M${x+64} 149v18`)).join("")+note(235,103,"＝");
+    }
+    return svg(470,193,base+'<g class="g7-emphasis">'+marks+'</g>',"圖形說明");
+  }
+  function abc(){
+    // Equal arms about the bisector at B, tilted as in the printed diagram.
+    const b=[182,138], a=[50,18], c=[350,78]; // both lengths squared = 31824
+    return svg(393,183,triangle([a,b,c])+note(24,28,"A")+note(182,174,"B")+note(374,88,"C")+
+      solution(1,legs([a,b,c])+angle([a,b,c],1,29)),"三角形 ABC");
+  }
+  const fill=q=>`<span class="g7-paren">（${step(2,q.answer,'g7-result','data-part="answer"')}）</span>`;
+  function panel(q,i,choice){
+    const statement=choice?q.text.replace('錯誤','<u>錯誤</u>'):q.text;
+    const head=`<div class="g7-heading">${num(q.n)}<h2>${fill(q)}${statement}</h2></div>`;
+    let options="";
+    if(choice){
+      options=`<div class="g7-options g7opt-${q.n}"><div>${q.options.map((s,j)=>
+        `<div><span class="g7-no">${circle(j+1)}${j+1===q.answer?step(2,'','g7-ring'):''}</span>${s}</div>`).join("")}</div>${q.n===2?abc():""}</div>`;
+    }
+    const reason=step(1,q.why,"g7-why");
+    return `<section class="panel">${head}${options}<div class="working dots">${stepButton(i,q.n)}
+      <div class="g7-lesson">${choice?"":step(1,sketch(q.n),"g7-sketch")}${reason}</div></div></section>`;
+  }
+  function paired(page){
+    return `<div class="paired g7-pair ${page.sec===2?"g7-choice":"g7-truth"}">${page.questions.map((q,i)=>panel(q,i,page.sec===2)).join("")}</div>`;
+  }
+  function connections(page){
+    const upper=page.start===1;
+    const box=`<div class="g7-trio">${page.questions.map((q,i)=>{
+      const mark=q.answer===1?allAngles(q.pts,21):angle(q.pts,1,q.answer===2?21:28,q.answer===2);
+      const reason=["有一個鈍角","三個角都是銳角","有一個直角"][q.answer];
+      return `<section class="panel g7-link-item">${num(q.n)}<div class="g7-link-tools">${stepButton(i,q.n)}</div>
+        <div class="g7-triangle">${svg(290,184,triangle(q.pts)+solution(1,mark),"三角形 "+q.n)}</div>
+        <div class="g7-evidence">${step(1,reason)}</div></section>`
+    }).join("")}</div>`;
+    const options=`<div class="g7-types">${t.names.map((s,i)=>`<div><span>${t.codes[i]}</span>${s}</div>`).join("")}</div>`;
+    const lines=page.questions.map((q,i)=>`<line class="solution" data-q="${i}" data-step="2" x1="${200+i*400}" y1="${upper?4:96}" x2="${200+q.answer*400}" y2="${upper?96:4}"/>`).join("");
+    const points=[4,96].map(y=>[200,600,1000].map(x=>`<circle cx="${x}" cy="${y}" r="1"/>`).join("")).join("");
+    const paths=`<div class="g7-link-space"><svg viewBox="0 0 1200 100" preserveAspectRatio="none" aria-label="連線區">${lines}${points}</svg></div>`;
+    return `<div class="g7-match">${upper?box:options}${paths}${upper?options:box}</div>`;
+  }
+  function signal(q,pts){
+    if(q.n===1)return allAngles(pts,18);
+    if(q.n===2)return angle(pts,1,16,true);
+    if(q.n===3)return angle(pts,1,24);
+    if(q.n===4)return legs(pts)+tick(pts[2],pts[0]);
+    return angle(pts,1,16,true)+legs(pts);
+  }
+  function bank(page){
+    const images=t.bank.map(({pts,id})=>{
+      let marks="";
+      page.questions.forEach((q,i)=>{
+        const k=q.letters.indexOf(id);
+        if(k>=0)marks+=solution(1+k*2,signal(q,pts),i);
+      });
+      const cx=pts.reduce((n,p)=>n+p[0]/3,0),cy=pts.reduce((n,p)=>n+p[1]/3,0);
+      return svg(214,186,triangle(pts)+note(cx,cy+9,id)+marks,"三角形 "+id);
+    });
+    const panels=page.questions.map((q,i)=>{
+      const answer=q.letters.map((s,j)=>step(2+j*2,(j?"、":"")+s,"g7-result",'data-part="answer"')).join("");
+      return `<section class="panel">
+      <div class="g7-heading">${num(q.n)}<h2>${q.text}</h2></div>
+      <div class="working dots">${stepButton(i,q.n)}
+        <div class="g7-bank-reason">${step(1,q.why)}</div>
+        <div class="g7-bank-answer">（<span>${answer}</span>）</div></div></section>`;
+    });
+    return `<div class="g7-bank">${images.join("")}</div><div class="paired g7-compare g7-pair">${panels.join("")}</div>`;
+  }
+
+  function key(){
+    const rows=[
+      ["一、是非",t.truth.map(q=>q.answer)],
+      ["二、選擇",t.choice.map(q=>String(q.answer))],
+      ["三、連線",t.link.map(q=>t.codes[q.answer]+t.names[q.answer].slice(0,2))],
+      ["四、打勾",t.sections[3].questions.map(q=>u7Draw.briefFour(q.n)||"不勾")],
+      ["五、作圖",t.sections[4].questions.map(q=>u7Draw.briefFive(q.n))],
+      ["六之 1",t.classify.map(q=>q.letters.join("、"))],
+      ...[2,3,4].map(g=>["六之 "+g,t.groups[g-1].map(q=>u7Congruent.briefAnswer(g,q.n))])
+    ];
+    return `<div class="answer-key g7-key" aria-label="全卷簡答">${rows.map(([name,values],i)=>
+      `<section class="key-row"><h2>${name}</h2><ol style="--count:${values.length}">${values.map((s,j)=>
+        `<li><span class="key-number">${circle(j+1)}</span><span class="solution">${s}</span></li>`).join("")}</ol></section>`).join("")}</div>`;
+  }
+  function render(page){
+    const {section:s,sec,g,start}=page;
+    if(s.kind==="summary")return key();
+    const head=g?g+"．"+t.prompts[g-1]:s.prompt;
+    const brief=`<div class="brief"><span class="section-no">第${s.order}大題</span><h1>${head}</h1><span class="points">每${g?"答":"題"} ${s.pts} 分，共 ${s.sum} 分</span>${clearButton()}</div>`;
+    const body=sec<=2?paired(page):sec===3?connections(page):sec===4?u7Draw.four():
+      sec===5?u7Draw.five(start):g===1?bank(page):u7Congruent.render(g,start);
+    return brief+body;
+  }
+  // Match ink to the actual cell or connecting line; the fixed reference figures use the active question.
+  function owner(canvas,rx,ry,focus,positions){
+    const box=canvas.getBoundingClientRect(), x=box.x+rx*box.width, y=box.y+ry*box.height;
+    const panels=[...document.querySelectorAll("#exercise .panel")];
+    const hit=panels.findIndex(p=>{const r=p.getBoundingClientRect();return r.left<=x&&r.right>=x&&r.top<=y&&r.bottom>=y});
+    if(hit!==-1)return hit;
+    if(document.querySelector(".g7-match")){
+      let best=Infinity,which=focus;
+      for(const line of document.querySelectorAll(".g7-link-space line")){
+        const mat=line.getScreenCTM(),pt=(x,y)=>new DOMPoint(x.baseVal.value,y.baseVal.value).matrixTransform(mat);
+        const a=pt(line.x1,line.y1),b=pt(line.x2,line.y2),dx=b.x-a.x,dy=b.y-a.y;
+        const t=Math.max(0,Math.min(1,((x-a.x)*dx+(y-a.y)*dy)/(dx*dx+dy*dy)));
+        const d=Math.hypot(x-a.x-t*dx,y-a.y-t*dy),q=Number(line.dataset.q);
+        if(d<best-.25||(Math.abs(d-best)<.25&&q===focus)){best=d;which=q}
+      }
+      return which;
+    }
+    return focus;
+  }
+  return {render,owner};
+})();
 
 const PEN_COLORS = [
   {label: "紅", value: "#dc3838"}, {label: "藍", value: "#2369dc"}, {label: "黑", value: "#1e2936"}
@@ -848,7 +1658,8 @@ function packGuided(layer) {
 function packPage(page) {
   const actions=visibleActions(page.work),notes=visibleActions(page.notes),guided=packGuided(page.guided);
   return {height:actions.length || notes.length || guided.length ? page.height : null,
-          actions,notes,...(guided.length ? {guided} : {})};
+          actions,notes,...(guided.length ? {guided} : {}),
+          ...(guided.length && page.pointSteps ? {pointSteps:page.pointSteps} : {})};
 }
 function readActions(actions, guided=false) {
   if (!Array.isArray(actions) || actions.length > 30000) throw Error("筆跡資料有誤");
@@ -976,6 +1787,8 @@ class Ink {
   questionAt(x,y) {
     const {paired,tall,focus,positions}=this.guide;
     if(positions.length===1) return 0;
+    if(this.canvas.closest("#sheet").querySelector(".geometry7"))
+      return geometry7.owner(this.canvas,x/PAPER_W,y/this.height,focus,positions);
     if(paired) return tall?Number(y>(91+this.height)/2):Number(x>PAPER_W/2);
     const match=document.querySelector("#exercise .match");
     if(!match) return focus;
@@ -1150,7 +1963,9 @@ const railHTML = labels.map(([id,symbol,title],i) =>
 all(".rail").forEach(el => el.innerHTML = railHTML);
 all("[data-icon]").forEach(el => el.outerHTML = icon(el.dataset.icon));
 
-let course = courses[0], index = 0, revealed = false, toastTimer;
+// 試教紀錄可從同一份互動網頁開到指定題目，答案及講解進度仍從空白開始。
+const [startUnit,startAt]=location.hash.slice(1).split("/");
+let course = courses.find(c=>c.id===startUnit) || courses.at(-1), index = 0, revealed = false, toastTimer;
 const current = () => course.items[index];
 const pages = new Map();
 const dirty = new Set();
@@ -1172,6 +1987,10 @@ function toast(message) {
   status.hidden = false;
   toastTimer = setTimeout(() => status.hidden = true, 2200);
 }
+function decodePage(item,raw) {
+  const page=raw ? unpackPage(raw) : blankPage();
+  return u7Congruent.alignNotes(page,item,raw?.pointSteps);
+}
 function pageFor(item) {
   const id = keyFor(item);
   if (dirty.has(id)) return pages.get(id);
@@ -1183,18 +2002,18 @@ function pageFor(item) {
       let draft;
       try { draft = sessionStorage.getItem(draftKey(id)); } catch {}
       if (draft) {
-        pages.set(id,unpackPage(JSON.parse(draft)));
+        pages.set(id,decodePage(item,JSON.parse(draft)));
         conflicts.add(id);
         dirty.add(id);
         toast("已保留本分頁草稿。請按「存檔」查看兩份筆跡。");
         return pages.get(id);
       }
     }
-    pages.set(id,saved ? unpackPage(JSON.parse(saved)) : blankPage());
+    pages.set(id,decodePage(item,saved ? JSON.parse(saved) : null));
     loaded.set(id,saved);
   } catch {
     toast("無法讀取本機筆跡，可用「存檔」匯入備份。");
-    if (!pages.has(id)) pages.set(id,blankPage());
+    if (!pages.has(id)) pages.set(id,decodePage(item,null));
   }
   return pages.get(id);
 }
@@ -1280,6 +2099,8 @@ function refreshGuide(g) {
     const n=Number(el.dataset.step);
     el.classList.toggle("in-step",n<=pos && !(skip && n>=range[0] && n<=range[1]));
   }
+  const pair=button.closest(".g7c-pairs");
+  if(pair)u7Congruent.present(pair,pos);
 }
 function guideState(){
   if(!guiding())return null;
@@ -1418,14 +2239,18 @@ function frameGuide(g,center){
   const panel=parent.getBoundingClientRect();
   const marks=g.parts.filter(e=>Number(e.dataset.step)===g.pos);
   if(center){
-    const prompt=parent.querySelector(".formula,.sum,.choice-lead");
+    const prompt=parent.querySelector(".formula,.sum,.choice-lead,.g7-heading");
     if(prompt)marks.push(prompt);
     const story=parent.querySelector(".story-lead");
     if(story)marks.push(story);
   }
   const anchor=[g.button,g.back,g.alternate].filter(el=>el&&!el.hidden);
   const controls=anchor.map(e=>e.getBoundingClientRect());
-  const content=marks.map(e=>e.getBoundingClientRect());
+  const content=marks.map(e=>{
+    // 疊合或寫字時跟著固定的左圖，避開正在移動的邊界。
+    if(e.matches(".g7c-fit,.g7c-mark"))e=parent.querySelector(".g7c-triangles polygon");
+    return e.getBoundingClientRect();
+  });
   function shift(lo,hi){
     const room=bounds[hi]-bounds[lo]-16;
     const focus=center?(bounds[lo]+bounds[hi]-panel[lo]-panel[hi])/2:0;
@@ -1478,6 +2303,7 @@ function renderQuestion(next, newCourse=course) {
   $("#title").textContent = course.title;
   $("#progress").textContent = `第 ${index+1} / ${course.items.length} 頁`;
   const {section} = current();
+  exercise.classList.toggle("geometry7",!!current().geometry);
   const isKey = section.kind === "summary";
   $("#app").classList.toggle("key-view",isKey);
   document.title = `四上數學｜${course.unit} ${course.title}・${isKey ? section.name : "第"+section.order+"大題"}・第 ${index+1} 頁`;
@@ -1527,7 +2353,7 @@ function toolMenu(button, mode) {
 function dialog(title, inside) {
   closeTools();
   status.hidden = true;
-  modal.classList.remove("overview");
+  modal.classList.remove("overview","g7-overview");
   modal.innerHTML = `<div class="dialog-head"><h2 id="dialog-title">${title}</h2><button data-action="close" aria-label="關閉">${icon("close")}</button></div>${inside}`;
   if (!modal.open) modal.showModal();
   modal.scrollTop = 0;
@@ -1540,7 +2366,7 @@ function overview(selected=course) {
   const rows = selected.sections.map(s => {
     const links = selected.items.map((item,i) => {
       if(item.section!==s) return "";
-      const range = item.range==="全題" ? "全題" : `${item.range} 題`;
+      const range = item.menu || (item.range==="全題" ? "全題" : `${item.range} 題`);
       return `<button data-action="go" data-index="${i}" data-course="${courses.indexOf(selected)}"
         aria-label="第${s.order}大題 ${range}，第 ${i+1} 頁" ${course===selected && i===index?'aria-current="page"':''}>${range}</button>`;
     });
@@ -1554,6 +2380,7 @@ function overview(selected=course) {
         ${course===selected && index===keyIndex?'aria-current="page"':''}>第 ${keyIndex+1} 頁　全卷簡答</button>
     </div>`);
   modal.classList.add("overview");
+  if(selected.id==="g4a-07-triangles") modal.classList.add("g7-overview");
 }
 function refreshCourse() {
   course.items.forEach(pageFor);
@@ -1607,7 +2434,7 @@ function download(stored=false) {
       suffix=stored?"-已存版本":"-本分頁草稿";
       if (stored) {
         const raw=localStorage.getItem(id);
-        page=raw ? unpackPage(JSON.parse(raw)) : blankPage();
+        page=decodePage(item,raw ? JSON.parse(raw) : null);
       }
     }
     return {id:item.id,...packPage(page)};
@@ -1634,8 +2461,12 @@ $("#open-file").addEventListener("change", async e => {
     // Older backups predate the summary. Only the original pages should be replaced.
     const oldVersion = scope.id === "g4a-06-division" && scope.items.length === 15 && data.pages.length === 14 && !data.pages.some(p=>p.id==="summary");
     if (!oldVersion && data.pages.length !== scope.items.length) throw Error();
-    stagedImport = scope.items.map(item => oldVersion && item.id==="summary" ? null :
-      unpackPage(data.pages.find(p=>p.id===item.id)));
+    stagedImport = scope.items.map(item => {
+      if(oldVersion && item.id==="summary")return null;
+      const raw=data.pages.find(p=>p.id===item.id);
+      if(!raw)throw Error();
+      return decodePage(item,raw);
+    });
     stagedImport.before = scope.items.map(item=>storedInk(keyFor(item)));
     const message = oldVersion ? "載入後會取代第 1～14 頁的板書、註記和草稿，保留全卷簡答頁的內容。" : "載入後會取代本課所有頁面的板書、註記和草稿。";
     dialog("載入本課筆跡",`<p>${message}確定要繼續嗎？</p>
@@ -1733,6 +2564,7 @@ document.addEventListener("click", e => {
     case "size": ink.size = Number(size); ink.setMode("erase"); break;
     case "pan": ink.setMode(ink.mode === "pan"?"pen":"pan"); break;
     case "answer": toggleAll(); break;
+    case "overlay": return u7Congruent.move(button.closest(".g7c-pairs"));
     case "in": return setZoom(1);
     case "out": return setZoom(-1);
     case "fit": return setZoom(0);
@@ -1760,7 +2592,7 @@ document.addEventListener("keydown", e => {
     renderQuestion(index + (key==="arrowleft"?-1:1));
   }
 });
-renderQuestion(0);
+renderQuestion(course.id===startUnit && /^[1-9]\d*$/.test(startAt) && +startAt<=course.items.length ? +startAt-1 : 0);
 
 })();
 </script>
