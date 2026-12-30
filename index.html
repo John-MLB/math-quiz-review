@@ -170,13 +170,14 @@ h2 b {font-family:"Avenir Next","Helvetica Neue",Arial,sans-serif; font-weight:7
 .stories .division-space {padding:4px 6px 12px; align-items:center}
 .stories .long-division {width:calc(var(--natural-width)*1.08); height:calc(var(--natural-height)*1.08)}
 .or {color:#547571; font-weight:600; font-size:25px}
-.answer-row {height:74px; flex:none; display:flex; align-items:center; background:#ecf8f4; border-top:2px solid #d4e9e2; gap:24px; padding:0 29px; color:#163d3b; font-size:33px; line-height:1.2; font-weight:600}
-.label-answer {display:inline-grid; place-items:center; width:43px; height:43px; color:#0e7465; border:2px solid #238373; border-radius:50%; font-size:25px}
-.answer-field {display:flex; align-items:center; gap:11px; white-space:nowrap; color:#245e57; font-size:31px}
-.answer-field .blank {width:179px; font-size:34px}
-.answer-row:has(.answer-field:nth-child(2):last-child) .blank {width:272px}
+.answer-row {height:74px; flex:none; display:flex; align-items:center; background:#ecf8f4; border-top:2px solid #d4e9e2; padding:0 29px; color:#245e57; font-size:31px; line-height:1.2; font-weight:600}
+.answer-line {display:flex; align-items:center; width:100%; gap:18px; padding-bottom:4px; border-bottom:2.5px solid #488176; white-space:nowrap}
+.label-answer {font:600 31px/1.2 "Avenir Next",Arial,sans-serif}
+.answer-field {flex:1; display:flex; align-items:center; gap:8px}
+.answer-field .blank {flex:1; border:0; font-size:34px}
+/* 保留原本的排版寬度，讓直式和既有筆跡對齊。橫式上移後避開左上角的逐步按鈕。 */
 .extended .working {flex-direction:row; align-items:center; justify-content:space-evenly; padding:0 16px}
-.extended .formula {font-size:32px; margin:0; white-space:nowrap}
+.extended .formula {align-self:flex-start; font-size:32px; margin:20px 0 0; white-space:nowrap; transform:translateX(49px) scale(.9); transform-origin:left center}
 .extended .division-space {align-self:stretch; flex:0 0 232px; padding:10px 0}
 
 .tall .paired {grid-template-columns:1fr; grid-template-rows:1fr 1fr}
@@ -188,8 +189,7 @@ h2 b {font-family:"Avenir Next","Helvetica Neue",Arial,sans-serif; font-weight:7
 .tall .sum .blank {max-width:365px; font-size:50px}
 .tall .story-lead {padding-left:40px; height:201px}
 .tall .story-lead h2 {font-size:38px; line-height:1.43}
-.tall .answer-row {gap:70px}
-.tall .answer-field .blank {width:280px}
+.tall .extended .formula {transform:none}
 
 /* Controls below the board */
 footer {display:grid; grid-template-columns:1fr auto 1fr; padding:0 .8rem}
@@ -372,6 +372,47 @@ dialog.overview {width:min(113rem,95vw); padding:3rem 3.4rem 2rem}
   .key-view .header-actions button {font-size:2.3rem; padding:0 1rem}
   .dialog-bottom .key-link {min-height:8rem}
 }
+
+/* Each question has one large touch target above the writing surface. */
+.work,.working {position:relative}
+.step-button {
+  z-index:3; position:absolute; left:26px; top:15px;
+  width:56px; height:56px; border-radius:14px;
+  background:#087d70; color:#fff; border:1.5px solid #05685e;
+  box-shadow:0 2px 0 #055b53; padding:0; touch-action:manipulation;
+}
+.step-button svg {display:block; width:67%; height:67%; pointer-events:none}
+.step-button .restart, .step-button.done .advance {display:none}
+.step-button.done .restart {display:block}
+.step-button.done {color:#05695f;background:#e1f4ee;border-color:#77b6ad;box-shadow:none}
+.step-button:active {transform:translateY(1.5px); box-shadow:none}
+.step-button.running::after {
+  content:""; position:absolute; left:15%; right:15%; bottom:7%; height:6%; border-radius:9px;
+  background:linear-gradient(to right,#fff var(--progress),#ffffff40 var(--progress));
+}
+.step-button.running svg {transform:translateY(-4%)}
+.step-button:focus-visible {outline:3px solid #df8d05; outline-offset:3px}
+.step-button.pressed {background:#04564e}
+.revealed .step-button {visibility:hidden; pointer-events:none}
+.solution.in-step {visibility:visible}
+.work .step-button {left:31px}
+.stories .step-button {left:17px;top:13px}
+.work {padding:18px 18px 10px 107px}
+.work-label {height:48px}
+.choice-example {position:absolute;left:108px;top:19px;font-size:38px;line-height:1.3;white-space:nowrap}
+.work.started .work-label,.revealed .work-label {visibility:hidden}
+.compared {margin-left:-11px; font-size:37px}
+#exercise[data-kind="equivalent"] .options>div {gap:18px}
+#exercise[data-kind="equivalent"] .options {padding-right:14px}
+.match .expressions {z-index:auto}
+.expressions>div {padding-left:1px; gap:17px}
+.match-col>div:after {z-index:1}
+.match-controls {display:flex;flex-direction:column;align-items:center;gap:5px;flex:none;width:57px}
+.match-controls .question-number {width:39px;height:39px;font-size:24px}
+.match-controls .step-button {position:relative;top:auto;left:auto;width:48px;height:48px;border-radius:12px}
+.tall .sum .question-number {margin-left:-65px}
+.tall .stories .step-button {left:32px}
+.tall .step-button:not(.match-controls *) {top:9px}
 </style>
 </head>
 <body>
@@ -425,8 +466,8 @@ const sections6 = [
   {
     order:"一", kind:"statements", name:"找出適當的敘述", prompt:"找出適當的敘述，在 □ 裡打 ✓。", points:"每題 2 分，共 4 分",
     questions:[
-      {lines:["245 顆櫻桃，","平分裝成 35 盒。"], art:"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHhtbG5zOnhsaW5rPSJodHRwOi8vd3d3LnczLm9yZy8xOTk5L3hsaW5rIiB2aWV3Qm94PSIwIDAgMTgwIDEzMCI+CiAgPHRpdGxlPuaru+ahgzwvdGl0bGU+CiAgPGRlZnM+CiAgICA8cmFkaWFsR3JhZGllbnQgaWQ9InNraW4iIGN4PSIuMzIiIGN5PSIuMjIiIHI9Ii44Ij4KICAgICAgPHN0b3Agc3RvcC1jb2xvcj0iI2ZmODI2MiIvPjxzdG9wIG9mZnNldD0iLjM0IiBzdG9wLWNvbG9yPSIjZmY0NTQyIi8+PHN0b3Agb2Zmc2V0PSIuNzMiIHN0b3AtY29sb3I9IiNlZDFlMzYiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNjNTBjMzciLz4KICAgIDwvcmFkaWFsR3JhZGllbnQ+CiAgICA8bGluZWFyR3JhZGllbnQgaWQ9ImxlYWYiIHgyPSIuMTUiIHkyPSIxIj4KICAgICAgPHN0b3Agc3RvcC1jb2xvcj0iI2E1ZDg0NCIvPjxzdG9wIG9mZnNldD0iLjYiIHN0b3AtY29sb3I9IiM0NWJkNmEiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMwZTk2NzEiLz4KICAgIDwvbGluZWFyR3JhZGllbnQ+CiAgICA8ZyBpZD0iYmVycnkiPgogICAgICA8cGF0aCBkPSJNMC0yNUMxMC0yOCAxOS0zMCAyNy0yMCA0MS00IDMxIDIxIDE0IDMwIDAgMzctMjEgMzEtMzAgMTUtNDAtNC0zMC0yNy0xMy0yN1EtNi0yNyAwLTI1WiIgZmlsbD0idXJsKCNza2luKSIgc3Ryb2tlPSIjYjQxNDMzIiBzdHJva2Utd2lkdGg9IjEuNzUiLz4KICAgICAgPHBhdGggZD0iTS0yMSAyMFE0IDM3IDI1IDEzQzE2IDMwLTYgMzctMjEgMjAiIGZpbGw9IiNmZjZiNTkiIG9wYWNpdHk9Ii44Ii8+CiAgICAgIDxwYXRoIGQ9Ik0tMTEtMjFRLTEtMjIgMTEtMjBRMy0xMi0xMS0yMSIgZmlsbD0iI2FmMTcyYiIgb3BhY2l0eT0iLjc4Ii8+CiAgICAgIDxwYXRoIGQ9Ik0tMjctNUMtMjctMTItMjItMTgtMTYtMThRLTExLTE3LTE0LTEzTC0yMi00US0yNi0xLTI3LTUiIGZpbGw9IiNmZmYzZDciLz4KICAgICAgPGNpcmNsZSBjeD0iLTI2IiBjeT0iMi41IiByPSIyLjQ1IiBmaWxsPSIjZmZkNWMzIi8+CiAgICAgIDxwYXRoIGQ9Ik0xOC0yMVEyNS0xOCAyNi0xMiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmY5YzdkIiBzdHJva2Utd2lkdGg9IjIuNCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+CiAgICA8L2c+CiAgICA8ZyBpZD0iYmxhZGUiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPgogICAgICA8cGF0aCBkPSJNMCAwQy0xOS0yNC00NS0xNi02NSA3LTQ3IDQtMjMgMjYgMCAwWiIgZmlsbD0idXJsKCNsZWFmKSIgc3Ryb2tlPSIjMTU3NDUwIiBzdHJva2Utd2lkdGg9IjEuNiIvPgogICAgICA8cGF0aCBkPSJNLTEgMFEtMjgtNy02MCA1Qy00NCA0LTE5IDI0LTEgMFoiIGZpbGw9IiMxMTc5NWEiIG9wYWNpdHk9Ii43NCIvPgogICAgICA8cGF0aCBkPSJNMCAwUS0yMi02LTUzIDNNLTMyLTFsLTExIDlNLTE3LTJsLTEzLTkiIHN0cm9rZT0iI2M1ZWU3YiIgc3Ryb2tlLXdpZHRoPSIxLjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgZmlsbD0ibm9uZSIvPgogICAgPC9nPgogICAgPHBhdGggaWQ9InN0YXIiIGQ9Ik0wLTEwUTEtMiA4IDAgMSAxIDAgMTAtMSAyLTggMC0xLTIgMC0xMFoiLz4KICA8L2RlZnM+CiAgPGVsbGlwc2UgY3g9IjkwIiBjeT0iMTE1IiByeD0iNzciIHJ5PSI5IiBmaWxsPSIjZjJlN2Q0Ii8+CiAgPGVsbGlwc2UgY3g9IjEwNSIgY3k9IjExNiIgcng9IjQ0IiByeT0iNSIgZmlsbD0iI2U5ZDViNiIvPgogIDx1c2UgeGxpbms6aHJlZj0iI2JlcnJ5IiB0cmFuc2Zvcm09InRyYW5zbGF0ZSg2MCA3Nykgcm90YXRlKDE1KSIvPgogIDxwYXRoIGQ9Ik04OSA2MlExMDAgNzUgOTMgOTZMODcgMTAwUTc5IDgxIDg5IDYyIiBmaWxsPSIjOWIxNDI3IiBvcGFjaXR5PSIuNDIiLz4KICA8dXNlIHhsaW5rOmhyZWY9IiNiZXJyeSIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMTE1IDg0KSByb3RhdGUoLTEzKSBzY2FsZSgxLjA4KSIvPgogIDxnIGZpbGw9Im5vbmUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCI+CiAgICA8cGF0aCBkPSJNNjUgNTdRODYgNDIgOTkgMTBNMTEwIDYyUTExMCAzNSA5NyAxNSIgc3Ryb2tlPSIjM2Q2MzI5IiBzdHJva2Utd2lkdGg9IjUuNCIvPgogICAgPHBhdGggZD0iTTY1IDU2UTg2IDQxIDk5IDEwTTEwOSA2MlExMDkgMzUgOTYgMTUiIHN0cm9rZT0iIzllYjYzNyIgc3Ryb2tlLXdpZHRoPSIyLjQiLz4KICAgIDxwYXRoIGQ9Ik05NyAxNEwxMDAgNyIgc3Ryb2tlPSIjNzU1MTI3IiBzdHJva2Utd2lkdGg9IjYiLz4KICAgIDxwYXRoIGQ9Ik05NiAxNkw5OSA4IiBzdHJva2U9IiNjZTk2M2MiIHN0cm9rZS13aWR0aD0iMiIvPgogIDwvZz4KICA8dXNlIHhsaW5rOmhyZWY9IiNibGFkZSIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoOTUgMjApIHJvdGF0ZSgtNCkiLz4KICA8dXNlIHhsaW5rOmhyZWY9IiNibGFkZSIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoOTkgMTgpIHJvdGF0ZSgxNSkgc2NhbGUoLS44IC43OSkiLz4KICA8dXNlIHhsaW5rOmhyZWY9IiNzdGFyIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgyMCA0Nikgcm90YXRlKDEwKSIgZmlsbD0iI2ZmYmQyMyIvPgogIDx1c2UgeGxpbms6aHJlZj0iI3N0YXIiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDE1NyA1MSkgc2NhbGUoLjg4KSByb3RhdGUoLTkpIiBmaWxsPSIjZmZjMzMzIi8+CiAgPHVzZSB4bGluazpocmVmPSIjc3RhciIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMTY0IDkwKSBzY2FsZSguNjQpIHJvdGF0ZSg5KSIgZmlsbD0iIzY0Yzc5ZiIvPgogIDxjaXJjbGUgY3g9IjE2OCIgY3k9IjYxIiByPSIyLjIiIGZpbGw9IiNmZmNiNDQiLz4KICA8Y2lyY2xlIGN4PSIxNSIgY3k9Ijk0IiByPSIyLjIiIGZpbGw9IiM2NGM3OWYiLz4KPC9zdmc+Cg==", options:["一盒有 7 顆","一盒有 9 顆"], correct:[0]},
-      {lines:["96 片餅乾，","每 12 片裝成一包。"], art:"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHhtbG5zOnhsaW5rPSJodHRwOi8vd3d3LnczLm9yZy8xOTk5L3hsaW5rIiB2aWV3Qm94PSIwIDAgMTgwIDEzMCI+CiAgPHRpdGxlPuW3p+WFi+WKm+ixhumkheS5vjwvdGl0bGU+CiAgPGRlZnM+CiAgICA8cmFkaWFsR3JhZGllbnQgaWQ9ImRvdWdoIiBjeD0iLjM2IiBjeT0iLjM0IiByPSIuNyI+CiAgICAgIDxzdG9wIHN0b3AtY29sb3I9IiNmZmU1OWIiLz48c3RvcCBvZmZzZXQ9Ii42IiBzdG9wLWNvbG9yPSIjZmZjYTY4Ii8+PHN0b3Agb2Zmc2V0PSIuODgiIHN0b3AtY29sb3I9IiNmMWEyM2YiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNlNThhMzAiLz4KICAgIDwvcmFkaWFsR3JhZGllbnQ+CiAgICA8bGluZWFyR3JhZGllbnQgaWQ9ImNoaXAiIHgyPSIuMzUiIHkyPSIxIj4KICAgICAgPHN0b3Agc3RvcC1jb2xvcj0iIzlmNTYyYSIvPjxzdG9wIG9mZnNldD0iLjciIHN0b3AtY29sb3I9IiM2YjMwMWMiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiM0ZTIzMTgiLz4KICAgIDwvbGluZWFyR3JhZGllbnQ+CiAgICA8ZyBpZD0iZHJvcCI+CiAgICAgIDxwYXRoIGQ9Ik0tNSAzUS02IDAtMi01QzAtNyAyLTUgNC0zUTggMiA0IDRDMSA2LTQgNi01IDNaIiBmaWxsPSJ1cmwoI2NoaXApIiBzdHJva2U9IiM3MDM2MTgiIHN0cm9rZS13aWR0aD0iMSIvPgogICAgICA8cGF0aCBkPSJNLTMgMFEtMS01IDEtMyIgc3Ryb2tlPSIjZDA4YzU4IiBzdHJva2Utd2lkdGg9IjEuNCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBmaWxsPSJub25lIi8+CiAgICA8L2c+CiAgICA8cGF0aCBpZD0id2hvbGUiIGQ9Ik0yMCA2NkMxNiA0NiAzNCAyMyA1OCAyMSA3MyAxOSA5MCAyOSA5NiA0MiAxMDQgNTQgMTAxIDc2IDkwIDg3IDc0IDEwNCA1MCAxMDUgMzQgOTJRMjIgODMgMjAgNjZaIi8+CiAgICA8cGF0aCBpZD0iYml0ZSIgZD0iTTczIDg0QzY4IDYzIDgzIDM2IDEwOCAzM1ExMTIgMzMgMTE3IDMzQzExMyA0MiAxMTkgNDkgMTI4IDQ4IDEyNSA1NyAxMzQgNjQgMTQzIDYwUTE0NSA2OCAxNTYgNjlDMTYwIDkwIDE0MSAxMTEgMTI1IDExNCA5OSAxMjEgNzkgMTA4IDczIDg0WiIvPgogICAgPHBhdGggaWQ9InN0YXIiIGQ9Ik0wLTEwUTEtMiA4IDAgMSAxIDAgMTAtMSAyLTggMC0xLTIgMC0xMFoiLz4KICAgIDxnIGlkPSJjcnVtYnMiIGZpbGw9IiNkODg0MmMiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCI+CiAgICAgIDxjaXJjbGUgY3g9IjAiIGN5PSIwIiByPSIxLjYiLz48Y2lyY2xlIGN4PSI0IiBjeT0iMyIgcj0iMS4yIi8+PGNpcmNsZSBjeD0iNiIgY3k9Ii0yIiByPSIxIi8+CiAgICA8L2c+CiAgPC9kZWZzPgogIDxlbGxpcHNlIGN4PSI5MCIgY3k9IjExNCIgcng9IjgwIiByeT0iMTAiIGZpbGw9IiNmM2U3ZDEiLz4KICA8ZWxsaXBzZSBjeD0iMTA2IiBjeT0iMTE2IiByeD0iNDEiIHJ5PSI2IiBmaWxsPSIjZWFkNWIyIi8+CiAgPGcgc3Ryb2tlLXdpZHRoPSIxLjg1IiBzdHJva2U9IiNhNTRlMjQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPgogICAgPHVzZSB4bGluazpocmVmPSIjd2hvbGUiIHk9IjkiIGZpbGw9IiNjYzcyMzEiLz4KICAgIDx1c2UgeGxpbms6aHJlZj0iI3dob2xlIiBmaWxsPSJ1cmwoI2RvdWdoKSIvPgogIDwvZz4KICA8cGF0aCBkPSJNMjkgNDRRNDAgMjYgNTkgMjYiIHN0cm9rZT0iI2ZmZWRhNiIgc3Ryb2tlLXdpZHRoPSIzLjYiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgZmlsbD0ibm9uZSIvPgogIDx1c2UgeGxpbms6aHJlZj0iI2Ryb3AiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDQ4IDM4KSByb3RhdGUoLTEzKSBzY2FsZSguOTMpIi8+CiAgPHVzZSB4bGluazpocmVmPSIjZHJvcCIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMzMgNjMpIHJvdGF0ZSgtMTcpIHNjYWxlKC44NikiLz4KICA8dXNlIHhsaW5rOmhyZWY9IiNkcm9wIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSg3NCAzOCkgcm90YXRlKDQwKSIvPgogIDx1c2UgeGxpbms6aHJlZj0iI2Ryb3AiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDU4IDU5KSByb3RhdGUoNjApIHNjYWxlKDEuMikiLz4KICA8dXNlIHhsaW5rOmhyZWY9IiNkcm9wIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSg1MCA4NSkgcm90YXRlKDIzKSBzY2FsZSguOTQpIi8+CiAgPHVzZSB4bGluazpocmVmPSIjZHJvcCIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoNzcgNzMpIHJvdGF0ZSg0MCkgc2NhbGUoLjg1KSIvPgogIDx1c2UgeGxpbms6aHJlZj0iI2NydW1icyIgeD0iNTMiIHk9IjcyIi8+PHVzZSB4bGluazpocmVmPSIjY3J1bWJzIiB4PSI2MCIgeT0iMzkiLz48dXNlIHhsaW5rOmhyZWY9IiNjcnVtYnMiIHg9IjM0IiB5PSI0OSIvPgogIDxwYXRoIGQ9Ik04NSA0MlE1OCA2MSA3MCAxMDFMNzYgMTAwIDk1IDUyWiIgZmlsbD0iI2FhNGIyMCIgb3BhY2l0eT0iLjI2Ii8+CiAgPGcgc3Ryb2tlLXdpZHRoPSIxLjg1IiBzdHJva2U9IiNhNTRlMjQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPgogICAgPHVzZSB4bGluazpocmVmPSIjYml0ZSIgeT0iNiIgZmlsbD0iI2M4NzAyYyIvPgogICAgPHVzZSB4bGluazpocmVmPSIjYml0ZSIgZmlsbD0idXJsKCNkb3VnaCkiLz4KICA8L2c+CiAgPHBhdGggZD0iTTgwIDY1UTg4IDQyIDEwOSAzOE0xMjEgNTFRMTIwIDU3IDEyNiA2MiIgc3Ryb2tlPSIjZmZlZGE2IiBzdHJva2Utd2lkdGg9IjMuNiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBmaWxsPSJub25lIi8+CiAgPHBhdGggZD0iTTc3IDgxbDYtMyA0IDEgNS01TTk3IDQ1bDQgNS0xIDVNMTIzIDExMGwtMi01IDMtNE0xNTAgODFsLTQtMS00IDIiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2UzOTUzNCIgc3Ryb2tlLXdpZHRoPSIxLjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgogIDx1c2UgeGxpbms6aHJlZj0iI2Ryb3AiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDEwNyA0Nykgcm90YXRlKDI5KSBzY2FsZSguODMpIi8+CiAgPHVzZSB4bGluazpocmVmPSIjZHJvcCIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoOTAgNjUpIHJvdGF0ZSgtMjEpIHNjYWxlKC45NikiLz4KICA8dXNlIHhsaW5rOmhyZWY9IiNkcm9wIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgxMTYgNzMpIHJvdGF0ZSgxMTMpIHNjYWxlKDEuMjMpIi8+CiAgPHVzZSB4bGluazpocmVmPSIjZHJvcCIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMTQwIDczKSByb3RhdGUoNDApIHNjYWxlKC44KSIvPgogIDx1c2UgeGxpbms6aHJlZj0iI2Ryb3AiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDk1IDkxKSByb3RhdGUoLTYwKSIvPgogIDx1c2UgeGxpbms6aHJlZj0iI2Ryb3AiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDEzMSA5NSkgcm90YXRlKC02KSBzY2FsZSgxLjAyKSIvPgogIDx1c2UgeGxpbms6aHJlZj0iI2Ryb3AiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDExMSAxMDEpIHJvdGF0ZSgyMCkgc2NhbGUoLjcxKSIvPgogIDx1c2UgeGxpbms6aHJlZj0iI2NydW1icyIgeD0iMTA5IiB5PSI2MSIvPjx1c2UgeGxpbms6aHJlZj0iI2NydW1icyIgeD0iOTUiIHk9Ijc5Ii8+CiAgPHVzZSB4bGluazpocmVmPSIjY3J1bWJzIiB4PSIxMTUiIHk9IjkwIi8+PHVzZSB4bGluazpocmVmPSIjY3J1bWJzIiB4PSIxMzEiIHk9IjgxIi8+CiAgPGcgZmlsbD0iI2Y5YzI1YyIgc3Ryb2tlPSIjYmM2NzI4IiBzdHJva2Utd2lkdGg9IjEuNCI+CiAgICA8cGF0aCBkPSJNMTM1IDM5cTctNyA4IDB0LTggMFoiLz48cGF0aCBkPSJNMTUyIDUzcTYtNiA3LTF0LTcgMVoiLz48Y2lyY2xlIGN4PSIxMjciIGN5PSIyOSIgcj0iMi4zIi8+CiAgPC9nPgogIDx1c2UgeGxpbms6aHJlZj0iI3N0YXIiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDE5IDI5KSByb3RhdGUoOSkiIGZpbGw9IiNmZmJmMjQiLz4KICA8dXNlIHhsaW5rOmhyZWY9IiNzdGFyIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgxMDIgMTUpIHNjYWxlKC43Mikgcm90YXRlKC0xMikiIGZpbGw9IiM2MGM5YTMiLz4KICA8dXNlIHhsaW5rOmhyZWY9IiNzdGFyIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgxNjAgMjQpIHNjYWxlKC45Mykgcm90YXRlKC04KSIgZmlsbD0iI2ZmYmQyYiIvPgogIDxjaXJjbGUgY3g9IjE0OCIgY3k9IjE0IiByPSIyLjEiIGZpbGw9IiNmZmNiNDQiLz4KICA8Y2lyY2xlIGN4PSIxMyIgY3k9Ijg2IiByPSIyLjQiIGZpbGw9IiM2MGM5YTMiLz4KPC9zdmc+Cg==", options:["可以裝滿 6 包","可以裝滿 8 包"], correct:[1]}
+      {calc:[245,35],lines:["245 顆櫻桃，","平分裝成 35 盒。"], art:"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHhtbG5zOnhsaW5rPSJodHRwOi8vd3d3LnczLm9yZy8xOTk5L3hsaW5rIiB2aWV3Qm94PSIwIDAgMTgwIDEzMCI+CiAgPHRpdGxlPuaru+ahgzwvdGl0bGU+CiAgPGRlZnM+CiAgICA8cmFkaWFsR3JhZGllbnQgaWQ9InNraW4iIGN4PSIuMzIiIGN5PSIuMjIiIHI9Ii44Ij4KICAgICAgPHN0b3Agc3RvcC1jb2xvcj0iI2ZmODI2MiIvPjxzdG9wIG9mZnNldD0iLjM0IiBzdG9wLWNvbG9yPSIjZmY0NTQyIi8+PHN0b3Agb2Zmc2V0PSIuNzMiIHN0b3AtY29sb3I9IiNlZDFlMzYiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNjNTBjMzciLz4KICAgIDwvcmFkaWFsR3JhZGllbnQ+CiAgICA8bGluZWFyR3JhZGllbnQgaWQ9ImxlYWYiIHgyPSIuMTUiIHkyPSIxIj4KICAgICAgPHN0b3Agc3RvcC1jb2xvcj0iI2E1ZDg0NCIvPjxzdG9wIG9mZnNldD0iLjYiIHN0b3AtY29sb3I9IiM0NWJkNmEiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMwZTk2NzEiLz4KICAgIDwvbGluZWFyR3JhZGllbnQ+CiAgICA8ZyBpZD0iYmVycnkiPgogICAgICA8cGF0aCBkPSJNMC0yNUMxMC0yOCAxOS0zMCAyNy0yMCA0MS00IDMxIDIxIDE0IDMwIDAgMzctMjEgMzEtMzAgMTUtNDAtNC0zMC0yNy0xMy0yN1EtNi0yNyAwLTI1WiIgZmlsbD0idXJsKCNza2luKSIgc3Ryb2tlPSIjYjQxNDMzIiBzdHJva2Utd2lkdGg9IjEuNzUiLz4KICAgICAgPHBhdGggZD0iTS0yMSAyMFE0IDM3IDI1IDEzQzE2IDMwLTYgMzctMjEgMjAiIGZpbGw9IiNmZjZiNTkiIG9wYWNpdHk9Ii44Ii8+CiAgICAgIDxwYXRoIGQ9Ik0tMTEtMjFRLTEtMjIgMTEtMjBRMy0xMi0xMS0yMSIgZmlsbD0iI2FmMTcyYiIgb3BhY2l0eT0iLjc4Ii8+CiAgICAgIDxwYXRoIGQ9Ik0tMjctNUMtMjctMTItMjItMTgtMTYtMThRLTExLTE3LTE0LTEzTC0yMi00US0yNi0xLTI3LTUiIGZpbGw9IiNmZmYzZDciLz4KICAgICAgPGNpcmNsZSBjeD0iLTI2IiBjeT0iMi41IiByPSIyLjQ1IiBmaWxsPSIjZmZkNWMzIi8+CiAgICAgIDxwYXRoIGQ9Ik0xOC0yMVEyNS0xOCAyNi0xMiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmY5YzdkIiBzdHJva2Utd2lkdGg9IjIuNCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+CiAgICA8L2c+CiAgICA8ZyBpZD0iYmxhZGUiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPgogICAgICA8cGF0aCBkPSJNMCAwQy0xOS0yNC00NS0xNi02NSA3LTQ3IDQtMjMgMjYgMCAwWiIgZmlsbD0idXJsKCNsZWFmKSIgc3Ryb2tlPSIjMTU3NDUwIiBzdHJva2Utd2lkdGg9IjEuNiIvPgogICAgICA8cGF0aCBkPSJNLTEgMFEtMjgtNy02MCA1Qy00NCA0LTE5IDI0LTEgMFoiIGZpbGw9IiMxMTc5NWEiIG9wYWNpdHk9Ii43NCIvPgogICAgICA8cGF0aCBkPSJNMCAwUS0yMi02LTUzIDNNLTMyLTFsLTExIDlNLTE3LTJsLTEzLTkiIHN0cm9rZT0iI2M1ZWU3YiIgc3Ryb2tlLXdpZHRoPSIxLjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgZmlsbD0ibm9uZSIvPgogICAgPC9nPgogICAgPHBhdGggaWQ9InN0YXIiIGQ9Ik0wLTEwUTEtMiA4IDAgMSAxIDAgMTAtMSAyLTggMC0xLTIgMC0xMFoiLz4KICA8L2RlZnM+CiAgPGVsbGlwc2UgY3g9IjkwIiBjeT0iMTE1IiByeD0iNzciIHJ5PSI5IiBmaWxsPSIjZjJlN2Q0Ii8+CiAgPGVsbGlwc2UgY3g9IjEwNSIgY3k9IjExNiIgcng9IjQ0IiByeT0iNSIgZmlsbD0iI2U5ZDViNiIvPgogIDx1c2UgeGxpbms6aHJlZj0iI2JlcnJ5IiB0cmFuc2Zvcm09InRyYW5zbGF0ZSg2MCA3Nykgcm90YXRlKDE1KSIvPgogIDxwYXRoIGQ9Ik04OSA2MlExMDAgNzUgOTMgOTZMODcgMTAwUTc5IDgxIDg5IDYyIiBmaWxsPSIjOWIxNDI3IiBvcGFjaXR5PSIuNDIiLz4KICA8dXNlIHhsaW5rOmhyZWY9IiNiZXJyeSIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMTE1IDg0KSByb3RhdGUoLTEzKSBzY2FsZSgxLjA4KSIvPgogIDxnIGZpbGw9Im5vbmUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCI+CiAgICA8cGF0aCBkPSJNNjUgNTdRODYgNDIgOTkgMTBNMTEwIDYyUTExMCAzNSA5NyAxNSIgc3Ryb2tlPSIjM2Q2MzI5IiBzdHJva2Utd2lkdGg9IjUuNCIvPgogICAgPHBhdGggZD0iTTY1IDU2UTg2IDQxIDk5IDEwTTEwOSA2MlExMDkgMzUgOTYgMTUiIHN0cm9rZT0iIzllYjYzNyIgc3Ryb2tlLXdpZHRoPSIyLjQiLz4KICAgIDxwYXRoIGQ9Ik05NyAxNEwxMDAgNyIgc3Ryb2tlPSIjNzU1MTI3IiBzdHJva2Utd2lkdGg9IjYiLz4KICAgIDxwYXRoIGQ9Ik05NiAxNkw5OSA4IiBzdHJva2U9IiNjZTk2M2MiIHN0cm9rZS13aWR0aD0iMiIvPgogIDwvZz4KICA8dXNlIHhsaW5rOmhyZWY9IiNibGFkZSIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoOTUgMjApIHJvdGF0ZSgtNCkiLz4KICA8dXNlIHhsaW5rOmhyZWY9IiNibGFkZSIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoOTkgMTgpIHJvdGF0ZSgxNSkgc2NhbGUoLS44IC43OSkiLz4KICA8dXNlIHhsaW5rOmhyZWY9IiNzdGFyIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgyMCA0Nikgcm90YXRlKDEwKSIgZmlsbD0iI2ZmYmQyMyIvPgogIDx1c2UgeGxpbms6aHJlZj0iI3N0YXIiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDE1NyA1MSkgc2NhbGUoLjg4KSByb3RhdGUoLTkpIiBmaWxsPSIjZmZjMzMzIi8+CiAgPHVzZSB4bGluazpocmVmPSIjc3RhciIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMTY0IDkwKSBzY2FsZSguNjQpIHJvdGF0ZSg5KSIgZmlsbD0iIzY0Yzc5ZiIvPgogIDxjaXJjbGUgY3g9IjE2OCIgY3k9IjYxIiByPSIyLjIiIGZpbGw9IiNmZmNiNDQiLz4KICA8Y2lyY2xlIGN4PSIxNSIgY3k9Ijk0IiByPSIyLjIiIGZpbGw9IiM2NGM3OWYiLz4KPC9zdmc+Cg==", options:["一盒有 7 顆","一盒有 9 顆"], correct:[0]},
+      {calc:[96,12],lines:["96 片餅乾，","每 12 片裝成一包。"], art:"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHhtbG5zOnhsaW5rPSJodHRwOi8vd3d3LnczLm9yZy8xOTk5L3hsaW5rIiB2aWV3Qm94PSIwIDAgMTgwIDEzMCI+CiAgPHRpdGxlPuW3p+WFi+WKm+ixhumkheS5vjwvdGl0bGU+CiAgPGRlZnM+CiAgICA8cmFkaWFsR3JhZGllbnQgaWQ9ImRvdWdoIiBjeD0iLjM2IiBjeT0iLjM0IiByPSIuNyI+CiAgICAgIDxzdG9wIHN0b3AtY29sb3I9IiNmZmU1OWIiLz48c3RvcCBvZmZzZXQ9Ii42IiBzdG9wLWNvbG9yPSIjZmZjYTY4Ii8+PHN0b3Agb2Zmc2V0PSIuODgiIHN0b3AtY29sb3I9IiNmMWEyM2YiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNlNThhMzAiLz4KICAgIDwvcmFkaWFsR3JhZGllbnQ+CiAgICA8bGluZWFyR3JhZGllbnQgaWQ9ImNoaXAiIHgyPSIuMzUiIHkyPSIxIj4KICAgICAgPHN0b3Agc3RvcC1jb2xvcj0iIzlmNTYyYSIvPjxzdG9wIG9mZnNldD0iLjciIHN0b3AtY29sb3I9IiM2YjMwMWMiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiM0ZTIzMTgiLz4KICAgIDwvbGluZWFyR3JhZGllbnQ+CiAgICA8ZyBpZD0iZHJvcCI+CiAgICAgIDxwYXRoIGQ9Ik0tNSAzUS02IDAtMi01QzAtNyAyLTUgNC0zUTggMiA0IDRDMSA2LTQgNi01IDNaIiBmaWxsPSJ1cmwoI2NoaXApIiBzdHJva2U9IiM3MDM2MTgiIHN0cm9rZS13aWR0aD0iMSIvPgogICAgICA8cGF0aCBkPSJNLTMgMFEtMS01IDEtMyIgc3Ryb2tlPSIjZDA4YzU4IiBzdHJva2Utd2lkdGg9IjEuNCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBmaWxsPSJub25lIi8+CiAgICA8L2c+CiAgICA8cGF0aCBpZD0id2hvbGUiIGQ9Ik0yMCA2NkMxNiA0NiAzNCAyMyA1OCAyMSA3MyAxOSA5MCAyOSA5NiA0MiAxMDQgNTQgMTAxIDc2IDkwIDg3IDc0IDEwNCA1MCAxMDUgMzQgOTJRMjIgODMgMjAgNjZaIi8+CiAgICA8cGF0aCBpZD0iYml0ZSIgZD0iTTczIDg0QzY4IDYzIDgzIDM2IDEwOCAzM1ExMTIgMzMgMTE3IDMzQzExMyA0MiAxMTkgNDkgMTI4IDQ4IDEyNSA1NyAxMzQgNjQgMTQzIDYwUTE0NSA2OCAxNTYgNjlDMTYwIDkwIDE0MSAxMTEgMTI1IDExNCA5OSAxMjEgNzkgMTA4IDczIDg0WiIvPgogICAgPHBhdGggaWQ9InN0YXIiIGQ9Ik0wLTEwUTEtMiA4IDAgMSAxIDAgMTAtMSAyLTggMC0xLTIgMC0xMFoiLz4KICAgIDxnIGlkPSJjcnVtYnMiIGZpbGw9IiNkODg0MmMiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCI+CiAgICAgIDxjaXJjbGUgY3g9IjAiIGN5PSIwIiByPSIxLjYiLz48Y2lyY2xlIGN4PSI0IiBjeT0iMyIgcj0iMS4yIi8+PGNpcmNsZSBjeD0iNiIgY3k9Ii0yIiByPSIxIi8+CiAgICA8L2c+CiAgPC9kZWZzPgogIDxlbGxpcHNlIGN4PSI5MCIgY3k9IjExNCIgcng9IjgwIiByeT0iMTAiIGZpbGw9IiNmM2U3ZDEiLz4KICA8ZWxsaXBzZSBjeD0iMTA2IiBjeT0iMTE2IiByeD0iNDEiIHJ5PSI2IiBmaWxsPSIjZWFkNWIyIi8+CiAgPGcgc3Ryb2tlLXdpZHRoPSIxLjg1IiBzdHJva2U9IiNhNTRlMjQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPgogICAgPHVzZSB4bGluazpocmVmPSIjd2hvbGUiIHk9IjkiIGZpbGw9IiNjYzcyMzEiLz4KICAgIDx1c2UgeGxpbms6aHJlZj0iI3dob2xlIiBmaWxsPSJ1cmwoI2RvdWdoKSIvPgogIDwvZz4KICA8cGF0aCBkPSJNMjkgNDRRNDAgMjYgNTkgMjYiIHN0cm9rZT0iI2ZmZWRhNiIgc3Ryb2tlLXdpZHRoPSIzLjYiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgZmlsbD0ibm9uZSIvPgogIDx1c2UgeGxpbms6aHJlZj0iI2Ryb3AiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDQ4IDM4KSByb3RhdGUoLTEzKSBzY2FsZSguOTMpIi8+CiAgPHVzZSB4bGluazpocmVmPSIjZHJvcCIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMzMgNjMpIHJvdGF0ZSgtMTcpIHNjYWxlKC44NikiLz4KICA8dXNlIHhsaW5rOmhyZWY9IiNkcm9wIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSg3NCAzOCkgcm90YXRlKDQwKSIvPgogIDx1c2UgeGxpbms6aHJlZj0iI2Ryb3AiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDU4IDU5KSByb3RhdGUoNjApIHNjYWxlKDEuMikiLz4KICA8dXNlIHhsaW5rOmhyZWY9IiNkcm9wIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSg1MCA4NSkgcm90YXRlKDIzKSBzY2FsZSguOTQpIi8+CiAgPHVzZSB4bGluazpocmVmPSIjZHJvcCIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoNzcgNzMpIHJvdGF0ZSg0MCkgc2NhbGUoLjg1KSIvPgogIDx1c2UgeGxpbms6aHJlZj0iI2NydW1icyIgeD0iNTMiIHk9IjcyIi8+PHVzZSB4bGluazpocmVmPSIjY3J1bWJzIiB4PSI2MCIgeT0iMzkiLz48dXNlIHhsaW5rOmhyZWY9IiNjcnVtYnMiIHg9IjM0IiB5PSI0OSIvPgogIDxwYXRoIGQ9Ik04NSA0MlE1OCA2MSA3MCAxMDFMNzYgMTAwIDk1IDUyWiIgZmlsbD0iI2FhNGIyMCIgb3BhY2l0eT0iLjI2Ii8+CiAgPGcgc3Ryb2tlLXdpZHRoPSIxLjg1IiBzdHJva2U9IiNhNTRlMjQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPgogICAgPHVzZSB4bGluazpocmVmPSIjYml0ZSIgeT0iNiIgZmlsbD0iI2M4NzAyYyIvPgogICAgPHVzZSB4bGluazpocmVmPSIjYml0ZSIgZmlsbD0idXJsKCNkb3VnaCkiLz4KICA8L2c+CiAgPHBhdGggZD0iTTgwIDY1UTg4IDQyIDEwOSAzOE0xMjEgNTFRMTIwIDU3IDEyNiA2MiIgc3Ryb2tlPSIjZmZlZGE2IiBzdHJva2Utd2lkdGg9IjMuNiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBmaWxsPSJub25lIi8+CiAgPHBhdGggZD0iTTc3IDgxbDYtMyA0IDEgNS01TTk3IDQ1bDQgNS0xIDVNMTIzIDExMGwtMi01IDMtNE0xNTAgODFsLTQtMS00IDIiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2UzOTUzNCIgc3Ryb2tlLXdpZHRoPSIxLjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgogIDx1c2UgeGxpbms6aHJlZj0iI2Ryb3AiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDEwNyA0Nykgcm90YXRlKDI5KSBzY2FsZSguODMpIi8+CiAgPHVzZSB4bGluazpocmVmPSIjZHJvcCIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoOTAgNjUpIHJvdGF0ZSgtMjEpIHNjYWxlKC45NikiLz4KICA8dXNlIHhsaW5rOmhyZWY9IiNkcm9wIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgxMTYgNzMpIHJvdGF0ZSgxMTMpIHNjYWxlKDEuMjMpIi8+CiAgPHVzZSB4bGluazpocmVmPSIjZHJvcCIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMTQwIDczKSByb3RhdGUoNDApIHNjYWxlKC44KSIvPgogIDx1c2UgeGxpbms6aHJlZj0iI2Ryb3AiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDk1IDkxKSByb3RhdGUoLTYwKSIvPgogIDx1c2UgeGxpbms6aHJlZj0iI2Ryb3AiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDEzMSA5NSkgcm90YXRlKC02KSBzY2FsZSgxLjAyKSIvPgogIDx1c2UgeGxpbms6aHJlZj0iI2Ryb3AiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDExMSAxMDEpIHJvdGF0ZSgyMCkgc2NhbGUoLjcxKSIvPgogIDx1c2UgeGxpbms6aHJlZj0iI2NydW1icyIgeD0iMTA5IiB5PSI2MSIvPjx1c2UgeGxpbms6aHJlZj0iI2NydW1icyIgeD0iOTUiIHk9Ijc5Ii8+CiAgPHVzZSB4bGluazpocmVmPSIjY3J1bWJzIiB4PSIxMTUiIHk9IjkwIi8+PHVzZSB4bGluazpocmVmPSIjY3J1bWJzIiB4PSIxMzEiIHk9IjgxIi8+CiAgPGcgZmlsbD0iI2Y5YzI1YyIgc3Ryb2tlPSIjYmM2NzI4IiBzdHJva2Utd2lkdGg9IjEuNCI+CiAgICA8cGF0aCBkPSJNMTM1IDM5cTctNyA4IDB0LTggMFoiLz48cGF0aCBkPSJNMTUyIDUzcTYtNiA3LTF0LTcgMVoiLz48Y2lyY2xlIGN4PSIxMjciIGN5PSIyOSIgcj0iMi4zIi8+CiAgPC9nPgogIDx1c2UgeGxpbms6aHJlZj0iI3N0YXIiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDE5IDI5KSByb3RhdGUoOSkiIGZpbGw9IiNmZmJmMjQiLz4KICA8dXNlIHhsaW5rOmhyZWY9IiNzdGFyIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgxMDIgMTUpIHNjYWxlKC43Mikgcm90YXRlKC0xMikiIGZpbGw9IiM2MGM5YTMiLz4KICA8dXNlIHhsaW5rOmhyZWY9IiNzdGFyIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgxNjAgMjQpIHNjYWxlKC45Mykgcm90YXRlKC04KSIgZmlsbD0iI2ZmYmQyYiIvPgogIDxjaXJjbGUgY3g9IjE0OCIgY3k9IjE0IiByPSIyLjEiIGZpbGw9IiNmZmNiNDQiLz4KICA8Y2lyY2xlIGN4PSIxMyIgY3k9Ijg2IiByPSIyLjQiIGZpbGw9IiM2MGM5YTMiLz4KPC9zdmc+Cg==", options:["可以裝滿 6 包","可以裝滿 8 包"], correct:[1]}
     ]
   },
   {
@@ -506,51 +547,96 @@ const num = i => `<span class="question-number">${i}</span>`;
 const marked = s => s.replace(/(\d+)/g,"<b>$1</b>");
 const result = p => p.omitZero ? String(p.q) : `${p.q} ⋯ ${p.r}`;
 
-// Reconstruct the compact Taiwanese long division used on the sheet. Keep zero
-// places in the quotient, but bring down the next digit without writing a ×0 row.
-function divisionSteps({a,b,q}) {
-  const digits = String(a);
-  const quotient = String(q);
-  const rows = [];
-  let partial = 0;
-  for (let i=0;i<digits.length;i++) {
-    partial = partial*10 + Number(digits[i]);
-    const place = i-(digits.length-quotient.length);
-    if (place<0 || quotient[place]==="0") continue;
+// Derive the final rows and the teacher's writing order from one calculation.
+// A row is committed only when a nonzero quotient digit needs a product.
+// Thus a difference and any digits brought down beside it share one row.
+function divisionTrace({a,b}) {
+  if (!Number.isSafeInteger(a) || a<0 || !Number.isSafeInteger(b) || b<=0)
+    throw RangeError("直式限非負整數被除數與正整數除數");
+  const digits=String(a);
+  const rows=[], marks=[];
+  const write=(kind,value,end,row)=>marks.push({kind,value,end,row});
+  let partial=0;
+  for(let i=0;i<digits.length;i++) {
+    const digit=Number(digits[i]);
+    const last=i===digits.length-1;
+    // Omit leading zeros from the next partial dividend. Keep one final 0
+    // for an exact division, as on the answer sheet.
+    if (rows.length && (partial || digit || last))
+      write("bring",digit,i,2+rows.length);
+    partial=partial*10+digit;
+    const quotient=Math.floor(partial/b);
+    if (!quotient) {
+      if (rows.length || last) write("zero",0,i,0);
+      continue;
+    }
+    write("quotient",quotient,i,0);
     if (rows.length) rows.push({value:partial,end:i});
-    const product = Number(quotient[place])*b;
+    const product=quotient*b;
+    write("product",product,i,2+rows.length);
+    write("bar",null,i,2+rows.length);
     rows.push({value:product,end:i,bar:true});
-    partial -= product;
+    partial-=product;
+    if (partial || last) write("difference",partial,i,2+rows.length);
   }
   rows.push({value:partial,end:digits.length-1});
-  return rows;
+  return {rows,marks};
 }
 
-function longDivision(p) {
-  const rows = divisionSteps(p);
-  const count = String(p.a).length;
-  const left = String(p.b).length*30 + 30;
-  const width = left + count*35 + 8;
-  const h = (2+rows.length)*46+6;
-  const at = (v,end,row) => Array.from(String(v),(digit,i)=>{
-    const x = left+17.5+(end+1-String(v).length+i)*35;
+function divisionSteps(p) {
+  return divisionTrace(p).rows;
+}
+
+function longDivision(p,nextStep) {
+  const {rows,marks}=divisionTrace(p);
+  const count=String(p.a).length;
+  const left=String(p.b).length*30+30;
+  const width=left+count*35+8;
+  const h=(2+rows.length)*46+6;
+  const at=(v,end,row)=>Array.from(String(v),(digit,i)=>{
+    const x=left+17.5+(end+1-String(v).length+i)*35;
     return `<text x="${x}" y="${row*46+35}">${digit}</text>`;
   }).join("");
-  const work = rows.map(({value,end,bar},i) =>
-    `<g>${at(value,end,i+2)}${bar ? `<path d="M${left-6} ${46*(i+3)} H${width-3}"/>`:""}</g>`).join("");
-  return `<svg class="long-division" role="img" aria-label="${p.a} 除以 ${p.b}，商 ${p.q}，餘 ${p.r}" viewBox="0 0 ${width} ${h}" style="--natural-width:${width}px;--natural-height:${h}px">
-    <g>${at(p.q,count-1,0)}</g><text class="divisor" x="${left-23}" y="81">${p.b}</text>
-    <path d="M${width-3} 46 H${left-13} q12 20 -3 47"/>
-    <g>${at(p.a,count-1,1)}</g>${work}</svg>`;
+  let localStep=0;
+  const part=(kind,body)=>{
+    const step=nextStep ? nextStep(kind) : ++localStep;
+    return `<g class="solution" data-step="${step}" data-part="${kind}">${body}</g>`;
+  };
+  const bracket=part("bracket",`<path d="M${width-3} 46 H${left-13} q12 20 -3 47"/>`);
+  const dividend=part("dividend",at(p.a,count-1,1));
+  const divisor=part("divisor",`<text class="divisor" x="${left-23}" y="81">${p.b}</text>`);
+  const work=marks.map(({kind,value,end,row})=>part(kind,kind==="bar" ?
+    `<path d="M${left-6} ${46*(row+1)} H${width-3}"/>` : at(value,end,row))).join("");
+  return `<svg class="long-division" role="group" aria-label="除法直式" viewBox="0 0 ${width} ${h}" style="--natural-width:${width}px;--natural-height:${h}px">${bracket}${dividend}${divisor}${work}</svg>`;
+}
+
+// Counters are local to each printed question. Nothing below is timed.
+function stepButton(i,number) {
+  return `<button type="button" data-action="step" data-q="${i}" data-number="${number}" class="step-button" aria-label="第 ${number} 題逐步詳解">
+    <svg viewBox="0 0 32 32" width="32" height="32" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
+      <path class="advance" d="M16 4.5V26M6.5 16.5 16 26l9.5-9.5"/>
+      <path class="restart" d="m4.7 5.7.3 8.1 8.2-.4M5.5 13a11 11 0 1 1 1.9 10"/>
+    </svg></button>`;
 }
 
 function choicePage(page) {
   return `<div class="paired choice-columns">${page.questions.map((p,i)=>{
-    const label = p.lines ? marked(p.lines.join("<br>")) : `<b>${p.exp}</b> 和下列<br>哪些算式的商一樣？`;
+    const equivalent=Boolean(p.exp);
+    const label=equivalent?`<b>${p.exp}</b> 和下列<br>哪些算式的商一樣？`:marked(p.lines.join("<br>"));
+    const [a,b]=equivalent?p.exp.split("÷").map(Number):p.calc;
+    const options=p.options.map((option,j)=>{
+      const n=equivalent?p.options.length+2+p.correct.indexOf(j):3;
+      const mark=p.correct.includes(j)?`<span class="solution" data-step="${n}" data-part="tick">${icon("check")}</span>`:"";
+      const compare=equivalent?`<span class="solution compared" data-step="${j+2}" data-part="option">＝ ${option.split("÷").map(Number).reduce((x,y)=>x/y)}</span>`:"";
+      return `<div><span class="tick">${mark}</span>${option}${compare}</div>`;
+    });
     return `<section class="panel">
       <div class="choice-lead">${num(page.start+i)}<h2>${label}</h2>${p.art?`<img src="${p.art}" alt="">`:""}</div>
-      <div class="options">${p.options.map((option,j)=>`<div><span class="tick">${p.correct.includes(j)?`<span class="solution">${icon("check")}</span>`:""}</span>${option}</div>`).join("")}</div>
-      <div class="work dots"><span class="work-label">${icon("work")}演算區</span></div>
+      <div class="options">${options.join("")}</div>
+      <div class="work dots">${stepButton(i,page.start+i)}
+        <span class="work-label">${icon("work")}演算區</span>
+        <div class="choice-example"><span class="solution" data-step="1" data-part="expression">${a} ÷ ${b} ＝</span> <span class="solution" data-step="${equivalent?1:2}" data-part="result">${a/b}</span></div>
+      </div>
     </section>`;
   }).join("")}</div>`;
 }
@@ -558,38 +644,55 @@ function choicePage(page) {
 function matchingPage({questions,section}) {
   const column = (name,cls,values) =>
     `<div class="match-col ${cls}"><strong>${name}</strong>${values.map(v=>`<div>${v}</div>`).join("")}</div>`;
-  const paths = (targets) => `<div class="paths"><svg class="solution" aria-label="連線解答" viewBox="0 0 100 400" preserveAspectRatio="none">
-    ${targets.map((to,i) => `<line x1="0" x2="100" y1="${i*100+50}" y2="${to*100+50}" vector-effect="non-scaling-stroke"/>`).join("")}</svg></div>`;
-  const left = questions.map((p,i)=>`${num(i+1)}${p.a} ÷ ${p.b}`);
+  const paths = (targets,step) => `<div class="paths"><svg aria-label="連線解答" viewBox="0 0 100 400" preserveAspectRatio="none">
+    ${targets.map(({to,q},i) => `<line class="solution" data-step="${step}" data-q="${q}" data-part="${step===1?'matchQ':'matchR'}" x1="0" x2="100" y1="${i*100+50}" y2="${to*100+50}" vector-effect="non-scaling-stroke"/>`).join("")}</svg></div>`;
+  const left = questions.map((p,i)=>`<span class="match-controls">${num(i+1)}${stepButton(i,i+1)}</span>${p.a} ÷ ${p.b}`);
   return `<div class="match dots">
     ${column("除法算式","expressions",left)}
-    ${paths(questions.map(p=>section.quotients.indexOf(p.q)))}
+    ${paths(questions.map((p,q)=>({to:section.quotients.indexOf(p.q),q})),1)}
     ${column("商","quotients",section.quotients)}
-    ${paths(section.quotients.map(q=>section.remainders.indexOf(questions.find(p=>p.q===q).r)))}
+    ${paths(section.quotients.map(value=>{
+      const q=questions.findIndex(p=>p.q===value);
+      return {q,to:section.remainders.indexOf(questions[q].r)};
+    }),2)}
     ${column("餘數","remainders",section.remainders)}
   </div>`;
 }
 
 function divisionPage(page) {
-  return `<div class="paired calculation">${page.questions.map((p,i)=>`<section class="panel">
-    <div class="sum">${num(page.start+i)}<span>${p.a} ÷ ${p.b} ＝</span><span class="blank"><span class="solution">${result(p)}</span></span></div>
-    <div class="working dots"><div class="solution division-space">${longDivision(p)}</div></div>
-  </section>`).join("")}</div>`;
+  return `<div class="paired calculation">${page.questions.map((p,i)=>{
+    let step=0;
+    const vertical=longDivision(p,()=>++step);
+    return `<section class="panel">
+      <div class="sum">${num(page.start+i)}<span>${p.a} ÷ ${p.b} ＝</span><span class="blank"><span class="solution" data-part="result" data-step="${++step}">${result(p)}</span></span></div>
+      <div class="working dots">${stepButton(i,page.start+i)}<div class="division-space">${vertical}</div></div>
+    </section>`;
+  }).join("")}</div>`;
 }
-function storyPanel(p,n) {
-  const lines = p.lines.map(line => {
-    let text = marked(line);
-    if (p.underline) text=text.replace(p.underline,`<u>${p.underline}</u>`);
+
+function storyPanel(p,n,i) {
+  const lines=p.lines.map(line=>{
+    let text=marked(line);
+    if(p.underline) text=text.replace(p.underline,`<u>${p.underline}</u>`);
     return `<span>${text}</span>`;
   });
-  const fields = p.units.map((unit,i)=>`<span class="answer-field">${p.units.length>1? (i?"②":"①"):""}<span class="blank"><span class="solution">${i?p.r:p.q} ${unit}</span></span></span>`);
+  let step=1;
+  let vertical=longDivision(p,()=>++step);
+  if(p.alternate) {
+    const method=step+1;
+    vertical+=`<span class="or solution" data-step="${method}" data-part="alternative">或</span>`+longDivision(p.alternate,()=>++step);
+  }
+  const answerStep=step+2;
+  const fields=p.units.map((unit,j)=>`<span class="answer-field">${p.units.length>1? (j?"②":"①"):""}<span class="blank"><span class="solution" data-part="answer" data-step="${answerStep}">${j?p.r:p.q} ${unit}</span></span></span>`);
   return `<section class="panel">
     <div class="story-lead">${num(n)}<h2>${lines.join("")}</h2></div>
-    <div class="working dots">
-      <div class="formula solution">${p.a} ÷ ${p.b} ＝ ${result(p)}</div>
-      <div class="solution division-space">${longDivision(p)}${p.alternate?`<span class="or">或</span>${longDivision(p.alternate)}`:""}</div>
+    <div class="working dots">${stepButton(i,n)}
+      <div class="formula"><span class="solution" data-step="1" data-part="expression">${p.a} ÷ ${p.b} ＝</span> <span class="solution" data-step="${step+1}" data-part="result">${result(p)}</span></div>
+      <div class="division-space">${vertical}</div>
     </div>
-    <div class="answer-row"><span class="label-answer">答</span>${fields.join("")}</div>
+    <div class="answer-row">
+      <div class="answer-line"><span class="label-answer" aria-label="答">Ans:</span>${fields.join("")}</div>
+    </div>
   </section>`;
 }
 
@@ -622,7 +725,7 @@ function exerciseHTML(page) {
     case "statements": case "equivalent": content = choicePage(page);break;
     case "match": content = matchingPage(page);break;
     case "division": content = divisionPage(page);break;
-    case "stories": content = `<div class="paired stories${page.questions.some(p=>divisionSteps(p).length>5)?" extended":""}">${page.questions.map((p,i)=>storyPanel(p,page.start+i)).join("")}</div>`;break;
+    case "stories": content = `<div class="paired stories${page.questions.some(p=>divisionSteps(p).length>5)?" extended":""}">${page.questions.map((p,i)=>storyPanel(p,page.start+i,i)).join("")}</div>`;break;
   }
   return `<div class="brief"><span class="section-no">第${s.order}大題</span><h1>${s.prompt}</h1>${s.note?`<span class="method-note">${s.note}</span>`:""}<span class="points">${s.points}</span>${clearButton()}</div>${content}`;
 }
@@ -664,24 +767,38 @@ const PAPER_W = 1280;
 const MIN_H = 610, MAX_H = 1900;
 const FORMAT = "math-review-v1";
 function blankPage() {
-  return {height:null, work:{actions:[], redo:[]}, notes:{actions:[], redo:[]}};
+  return {height:null, work:{actions:[], redo:[]}, notes:{actions:[], redo:[]}, guided:{actions:[], redo:[]}};
 }
-function visibleActions(layer) {
-  return layer.actions.slice(layer.actions.findLastIndex(op => op.mode === "clear") + 1);
+// Guided notes follow the question and the step at which they were made.
+// Earlier steps must not show later handwriting, even after loading a backup.
+function included(op,positions) {
+  return !positions || op.mode==="clear" || (positions[op.q]||0)>=op.at;
 }
-// Keep the original "actions" key for old backups. Both layers share paper size.
+function visibleActions(layer,positions) {
+  let list=[];
+  for(const op of layer.actions) {
+    if(op.mode==="clear") list=op.positions?list.filter(item=>!included(item,op.positions)):[];
+    else if(included(op,positions)) list.push(op);
+  }
+  return list;
+}
 function packPage(page) {
-  const actions = visibleActions(page.work);
-  const notes = visibleActions(page.notes);
-  return {height:actions.length || notes.length ? page.height : null, actions, notes};
+  const actions=visibleActions(page.work),notes=visibleActions(page.notes),guided=visibleActions(page.guided);
+  return {height:actions.length || notes.length || guided.length ? page.height : null,
+          actions,notes,...(guided.length ? {guided} : {})};
 }
-function readActions(actions) {
+function readActions(actions, guided=false) {
   if (!Array.isArray(actions) || actions.length > 30000) throw Error("筆跡資料有誤");
   return actions.map(op => {
     const {mode, color, width, points} = op;
     if (!(mode === "pen" && PEN_WIDTHS.includes(width) || mode === "erase" && ERASER_WIDTHS.includes(width))
         || !PEN_COLORS.some(c => c.value === color) || !Array.isArray(points) || !points.length || points.length%2
         || !points.every(v => Number.isFinite(v) && Math.abs(v) <= 10000)) throw Error("無法辨識筆跡");
+    if(guided) {
+      const {q,at}=op;
+      if(!Number.isSafeInteger(q)||q<0||!Number.isSafeInteger(at)||at<1) throw Error("詳解筆跡格式有誤");
+      return {mode,color,width,points,q,at};
+    }
     return {mode, color, width, points};
   });
 }
@@ -690,7 +807,8 @@ function unpackPage(raw) {
   const result = blankPage();
   result.work.actions = readActions(raw.actions);
   if (raw.notes !== undefined) result.notes.actions = readActions(raw.notes);
-  if (!result.work.actions.length && !result.notes.actions.length) return result;
+  if (raw.guided !== undefined) result.guided.actions=readActions(raw.guided,true);
+  if (!result.work.actions.length && !result.notes.actions.length && !result.guided.actions.length) return result;
   const height = raw.height;
   if (!Number.isFinite(height) || height < MIN_H || height > MAX_H) throw Error("頁面尺寸有誤");
   result.height = height;
@@ -703,7 +821,7 @@ class Ink {
     this.rubber = rubber;
     this.ctx = canvas.getContext("2d", {alpha:true});
     this.pen = PEN_COLORS[0].value;
-    this.width = PEN_WIDTHS[1];
+    this.width = PEN_WIDTHS[0];
     this.size = ERASER_WIDTHS[1];
     this.change = change;
     this.drag = drag;
@@ -738,7 +856,7 @@ class Ink {
     this.rubber.hidden = true;
     this.canvas.dataset.mode = mode;
   }
-  mount(page, height, scale, revealed) {
+  mount(page, height, scale, revealed, guide) {
     this.finish();
     this.page = page;
     this.height = height;
@@ -747,13 +865,14 @@ class Ink {
     this.canvas.width = Math.round(PAPER_W * ratio);
     this.canvas.height = Math.round(height * ratio);
     this.ctx.setTransform(this.canvas.width/PAPER_W, 0, 0, this.canvas.height/height, 0, 0);
-    this.showLayer(revealed);
+    this.showLayer(revealed,guide);
   }
-  showLayer(revealed) {
+  showLayer(revealed, guide=null) {
     this.finish();
     this.rubber.hidden = true;
-    this.layer = revealed ? this.page.notes : this.page.work;
-    this.canvas.setAttribute("aria-label", revealed ? "解答註記，隱藏答案即可回到作答筆跡" : "作答筆跡，顯示答案時會暫時隱藏");
+    this.guide=guide;
+    this.layer = guide ? this.page.guided : revealed ? this.page.notes : this.page.work;
+    this.canvas.setAttribute("aria-label", guide ? "逐步詳解註記" : revealed ? "解答註記，隱藏答案即可回到作答筆跡" : "作答筆跡，顯示答案時會暫時隱藏");
     this.replay();
   }
   move(e) {
@@ -778,6 +897,12 @@ class Ink {
         this.rubber.style.cssText = `left:${x}px;top:${y}px;width:${this.size}px;height:${this.size}px`;
       }
       if (!op) continue;
+      if (this.guide && !op.points.length) {
+        const {paired,tall,focus,positions}=this.guide;
+        const side=tall?Number(y>(91+this.height)/2):Number(x>PAPER_W/2);
+        op.q=paired&&positions[side]?side:focus;
+        op.at=positions[op.q];
+      }
       const pts = op.points;
       if (pts.length && pts.at(-2) === x && pts.at(-1) === y) continue;
       pts.push(x,y);
@@ -814,25 +939,31 @@ class Ink {
     }
   }
   hasInk() {
-    const {actions} = this.layer;
-    return actions.length > 0 && actions.at(-1).mode !== "clear";
+    return visibleActions(this.layer,this.guide?.positions).some(op=>op.mode==="pen");
   }
   replay() {
     this.ctx.clearRect(0,0,PAPER_W,this.height);
-    const {actions} = this.layer;
-    const start = actions.findLastIndex(op => op.mode === "clear")+1;
-    for (let i=start; i<actions.length; i++) this.paint(actions[i]);
+    for(const op of visibleActions(this.layer,this.guide?.positions))this.paint(op);
   }
+  editIndex(action) {
+    const stack=action==="undo"?this.layer.actions:this.layer.redo;
+    const current=this.guide?.positions;
+    if(!current)return stack.length-1;
+    return stack.findLastIndex(op=>op.mode==="clear"?
+      op.positions?.some((n,i)=>n>0 && current[i]>=n):included(op,current));
+  }
+  canEdit(action) {return this.editIndex(action)>=0}
   edit(action) {
     this.finish();
-    const {actions, redo} = this.layer;
-    if (action === "clear" && this.hasInk()) {
-      actions.push({mode:"clear"});
-      redo.length = 0;
-    } else if (action === "undo" && actions.length) {
-      redo.push(actions.pop());
-    } else if (action === "redo" && redo.length) {
-      actions.push(redo.pop());
+    const {actions,redo}=this.layer;
+    if(action==="clear"&&this.hasInk()) {
+      actions.push({mode:"clear",positions:this.guide?.positions});
+      redo.length=0;
+    } else if(action==="undo"||action==="redo"){
+      const i=this.editIndex(action);
+      if(i<0)return;
+      const [from,to]=action==="undo"?[actions,redo]:[redo,actions];
+      to.push(from.splice(i,1)[0]);
     } else return;
     this.replay();
     this.change();
@@ -846,11 +977,11 @@ const stage = $("#stage"), sheet = $("#sheet"), exercise = $("#exercise");
 const modal = $("#modal"), tools = $("#tools"), status = $("#status");
 const labels = [
   ["home","home","首頁"], ["list","book","回本課"],
-  ["pen","pen","畫筆"], ["erase","erase","橡皮擦"], ["answer","show","顯示答案"],
-  ["in","plus","放大"], ["out","minus","縮小"], ["undo","undo","上一步"], ["redo","redo","下一步"], ["save","save","存檔"]
+  ["in","plus","放大"], ["out","minus","縮小"], ["answer","show","顯示答案"],
+  ["pen","pen","畫筆"], ["erase","erase","橡皮擦"], ["undo","undo","上一步"], ["redo","redo","下一步"], ["save","save","存檔"]
 ];
 const railHTML = labels.map(([id,symbol,title],i) =>
-  `${[2,5,7,9].includes(i)?'<span class="divider"></span>':''}
+  `${[2,4,5,7,9].includes(i)?'<span class="divider"></span>':''}
   <button data-action="${id}" ${["pen","erase"].includes(id)?'aria-haspopup="true"':''}>
     <span class="symbol">${icon(symbol)}</span><span>${title}</span>
   </button>`).join("");
@@ -890,7 +1021,7 @@ function writeLocal() {
   try {
     for (const id of dirty) {
       const data = packPage(pages.get(id));
-      if (data.actions.length || data.notes.length) localStorage.setItem(id, JSON.stringify(data));
+      if (data.actions.length || data.notes.length || data.guided?.length) localStorage.setItem(id, JSON.stringify(data));
       else localStorage.removeItem(id);
       dirty.delete(id);
     }
@@ -914,9 +1045,83 @@ function flush() {
 window.addEventListener("pagehide", flush);
 document.addEventListener("visibilitychange", () => { if (document.hidden) flush(); });
 
+// Per-question progress is transient. Re-entering a page starts it blank.
+let guides=[], focusQ=0;
+const guiding=()=>guides.some(g=>g.pos>0);
+function readGuides(){
+  all("#exercise .panel").forEach((panel,q)=>{
+    panel.querySelectorAll(".solution[data-step]").forEach(el=>el.dataset.q=q);
+  });
+  guides=all("#exercise .step-button").map((button,q)=>{
+    const parts=all(`#exercise .solution[data-q="${q}"][data-step]`);
+    return {button,parts,max:Math.max(...parts.map(el=>Number(el.dataset.step))),pos:0};
+  });
+  focusQ=0;
+  guides.forEach(refreshGuide);
+}
+function refreshGuide(g) {
+  const {button,parts,pos,max}=g;
+  const done=pos===max, number=button.dataset.number;
+  button.dataset.current=pos;
+  button.dataset.total=max;
+  button.classList.toggle("running",pos>0&&!done);
+  button.classList.toggle("done",done);
+  button.style.setProperty("--progress",(100*pos/max)+"%");
+  const tip=done?`收起第 ${number} 題詳解`:`第 ${number} 題逐步詳解（${pos}／${max}）`;
+  button.title=tip+(pos&&!done?"，長按收起本題":"");
+  button.setAttribute("aria-label",tip);
+  button.closest(".work")?.classList.toggle("started",pos>0);
+  for(const el of parts)el.classList.toggle("in-step",Number(el.dataset.step)<=pos);
+}
+function guideState(){
+  if(!guiding())return null;
+  return {positions:guides.map(g=>g.pos), focus:focusQ, paired:!!exercise.querySelector('.paired'), tall:sheet.classList.contains('tall')};
+}
+function advanceGuide(q,reset=false){
+  const g=guides[q];
+  if(!g||revealed)return;
+  ink.finish();
+  g.pos=reset || g.pos===g.max ? 0 : g.pos+1;
+  focusQ=g.pos?q:Math.max(0,guides.findIndex(item=>item.pos));
+  refreshGuide(g);
+  ink.showLayer(false,guideState());
+  updateControls();
+}
+function toggleAll(){
+  ink.finish();
+  for(const g of guides){g.pos=0;refreshGuide(g)}
+  revealed=!revealed;
+  ink.showLayer(revealed);
+}
+// A deliberate long press closes only the current question even mid-solution.
+// Decide on release, so cancelling or sliding off never gives away a step.
+let pressedStep=null;
+function cancelStep() {
+  if(pressedStep)pressedStep.button.classList.remove("pressed");
+  pressedStep=null;
+}
+exercise.addEventListener("pointerdown",e=>{
+  const button=e.target.closest(".step-button");
+  if(!button||!e.isPrimary||e.button!==0)return;
+  delete button.dataset.held;
+  pressedStep={button,id:e.pointerId,start:performance.now()};
+  button.classList.add("pressed");
+});
+exercise.addEventListener("pointercancel",cancelStep);
+document.addEventListener("pointerup",e=>{
+  if(!pressedStep||pressedStep.id!==e.pointerId)return;
+  const {button,start}=pressedStep;
+  cancelStep();
+  if(performance.now()-start>=650&&Number(button.dataset.current)>0&&button.contains(document.elementFromPoint(e.clientX,e.clientY))){
+    button.dataset.held=String(performance.now());
+    advanceGuide(Number(button.dataset.q),true);
+  }
+});
+exercise.addEventListener("contextmenu",e=>{if(e.target.closest('.step-button'))e.preventDefault()});
+
 function updateControls() {
   const disabled = {
-    undo:!ink.layer.actions.length, redo:!ink.layer.redo.length,
+    undo:!ink.canEdit("undo"), redo:!ink.canEdit("redo"),
     in:zoom === zoomLevels.at(-1), out:zoom === zoomLevels[0],
     prev:index === 0, next:index === course.items.length-1, clear:!ink.hasInk()
   };
@@ -931,11 +1136,11 @@ function updateControls() {
   buttons("pan")[0].hidden = zoom <= 1;
   buttons("fit")[0].querySelector("span").textContent = Math.round(zoom*100)+"%";
   $("#app").classList.toggle("zoomed", zoom > 1);
-  const clearLabel = revealed ? "清除註記" : "清除筆跡";
+  const clearLabel = revealed || guiding() ? "清除註記" : "清除筆跡";
   buttons("clear").forEach(b => {
     const label = b.querySelector("span");
     if (label.textContent !== clearLabel) label.textContent = clearLabel;
-    b.title = revealed ? "只清除本頁解答註記" : "只清除本頁作答筆跡";
+    b.title = guiding() ? "只清除目前逐步詳解的註記" : revealed ? "只清除本頁解答註記" : "只清除本頁作答筆跡";
   });
   buttons("answer").forEach(b => {
     if (b.getAttribute("aria-pressed") === String(revealed)) return;
@@ -970,7 +1175,7 @@ function fit() {
     }
   }
   scale = zoom * Math.min(stage.clientWidth/PAPER_W,stage.clientHeight/height);
-  ink.mount(page,height,scale,revealed);
+  ink.mount(page,height,scale,revealed,guideState());
   stage.classList.toggle("inset", zoom < 1 || (scale*PAPER_W < stage.clientWidth-2 || scale*height < stage.clientHeight-2));
   pan();
 }
@@ -1018,7 +1223,9 @@ function renderQuestion(next, newCourse=course) {
   document.title = `四上數學｜${course.unit} ${course.title}・${isKey ? section.name : "第"+section.order+"大題"}・第 ${index+1} 頁`;
   exercise.dataset.kind = section.kind;
   exercise.classList.remove("revealed");
+  cancelStep();
   exercise.innerHTML = exerciseHTML(current());
+  readGuides();
   const start = Math.max(0,Math.min(index-1,course.items.length-4));
   $("#numbers").innerHTML = course.items.slice(start,start+4).map((_,offset) => {
     const i = start+offset;
@@ -1093,7 +1300,7 @@ function save() {
   dirty.add(keyFor(current()));
   const saved = writeLocal();
   dialog("儲存本課筆跡",`<p class="save-result">${saved ? icon("check")+"筆跡已儲存在這台裝置的瀏覽器。" : "無法儲存至瀏覽器，請下載筆跡備份。"}</p>
-    <p>作答筆跡和解答註記會分開保存。換電腦時，可下載備份再載入。</p>
+    <p>作答板書、逐步註記與全頁解答註記分開保存。換電腦時，可下載備份再載入。</p>
     <div class="dialog-actions"><button class="light" data-action="import">${icon("up")}載入備份</button><button class="primary" data-action="export">${icon("down")}下載筆跡備份</button></div>`);
 }
 function download() {
@@ -1189,11 +1396,13 @@ document.addEventListener("click", e => {
     case "width": ink.width = Number(size); ink.setMode("pen"); break;
     case "size": ink.size = Number(size); ink.setMode("erase"); break;
     case "pan": ink.setMode(ink.mode === "pan"?"pen":"pan"); break;
-    case "answer":
-      ink.finish();
-      revealed = !revealed;
-      ink.showLayer(revealed);
-      break;
+    case "step": {
+      const held=button.dataset.held;
+      delete button.dataset.held;
+      if (held && performance.now()-Number(held)<500 && e.detail) return;
+      return advanceGuide(Number(button.dataset.q));
+    }
+    case "answer": toggleAll(); break;
     case "in": return setZoom(1);
     case "out": return setZoom(-1);
     case "fit": return setZoom(0);
