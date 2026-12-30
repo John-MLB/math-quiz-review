@@ -435,6 +435,23 @@ dialog.overview {width:min(113rem,95vw); padding:3rem 3.4rem 2rem}
 .revealed .step-back,.revealed .other-method {display:none}
 .view-actions [data-action=pan][aria-pressed=false] {color:#055f55;background:#d8f1ea;box-shadow:inset 0 0 0 1px #81bbaf}
 .step-back.pressed,.other-method.pressed {background:#c2e6df}
+
+/* Keep the teacher's hand outside the calculation on a two-column board.
+   A stacked sheet, a single question and the matching rows keep their layout. */
+#sheet:not(.tall) .paired > .panel + .panel {
+  --guide-edge:26px;
+}
+#sheet:not(.tall) .choice-columns > .panel + .panel {--guide-edge:31px}
+#sheet:not(.tall) .stories > .panel + .panel {--guide-edge:17px}
+#sheet:not(.tall) .paired > .panel + .panel .step-button {left:auto;right:var(--guide-edge)}
+#sheet:not(.tall) .paired > .panel + .panel .step-back {left:auto;right:calc(var(--guide-edge) + 1px)}
+#sheet:not(.tall) .paired > .panel + .panel .two-methods .step-back {right:82px}
+#sheet:not(.tall) .paired > .panel + .panel .two-methods .formula {padding:0 54px 0 0}
+#sheet:not(.tall) .paired > .panel + .panel .two-methods .division-space {padding-top:22px}
+/* Leave a clear strip for the buttons beside a side-by-side equation and division. */
+#sheet:not(.tall) .extended > .panel + .panel .working {padding:0 98px 0 20px;justify-content:space-between}
+#sheet:not(.tall) .extended > .panel + .panel .formula {transform:scale(.9)}
+#sheet:not(.tall) .extended > .panel + .panel .division-space {flex-basis:216px}
 </style>
 </head>
 <body>
