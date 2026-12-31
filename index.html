@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="color-scheme" content="light">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src https://math-quiz-jmlb-classroom.shotvault-web.workers.dev; script-src 'sha256-kkAq3FNg8YZpe5z1AFwH9355sJJI/q+7GgiFQARLp9I='; style-src 'unsafe-inline'; img-src data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src https://math-quiz-jmlb-classroom.shotvault-web.workers.dev; script-src 'sha256-gqDPVzcVQfPrw+ZG4O11rfdTKm7QNWYIlKNjeoM9WQA='; style-src 'unsafe-inline'; img-src data:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>四上數學｜考卷檢討</title>
 <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB2aWV3Qm94PSIwIDAgNDggNDgiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CiAgPHJlY3Qgd2lkdGg9IjQ4IiBoZWlnaHQ9IjQ4IiByeD0iMTMiIGZpbGw9IiMwODdENzAiLz4KICA8cGF0aCBkPSJNOSAxNC41aDExbS01LjUtNS40djEwLjhtMTQtNS40aDEwLjFtLTI4IDE1IDggOC4xbTAtOC4xLTggOC4xIiBzdHJva2U9IiNmZmYiIHN0cm9rZS13aWR0aD0iMy4yIiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4KICA8cGF0aCBkPSJNMjggMzMuNmgxMSIgc3Ryb2tlPSIjZmZkYTcyIiBzdHJva2Utd2lkdGg9IjMuMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+CiAgPGNpcmNsZSBmaWxsPSIjZmZkYTcyIiBjeD0iMzMuNSIgY3k9IjI4IiByPSIxLjkiLz48Y2lyY2xlIGZpbGw9IiNmZmRhNzIiIGN4PSIzMy41IiBjeT0iMzkiIHI9IjEuOSIvPgo8L3N2Zz4K">
 <style>:root {
@@ -92,6 +92,8 @@ header {gap:1.9rem; padding:0 .2rem; letter-spacing:.02em; white-space:nowrap}
 #exercise > * {flex-shrink:0}
 #ink {position:absolute; inset:0; z-index:2; width:100%; height:100%; touch-action:none; cursor:crosshair;}
 #ink[data-mode="erase"] {cursor:none}
+#rubber.palm {box-shadow:0 0 0 1px white,0 0 0 2px #00534d80;background:repeating-linear-gradient(90deg,#ddf7f56b 0 5px,#58beb54a 5px 8px)}
+#rubber.palm::after {content:"";position:absolute;inset:0;margin:auto;width:4px;height:4px;border-radius:50%;background:#006559;box-shadow:0 0 0 1px white}
 #ink[data-mode="pan"] {cursor:grab}
 #ink[data-mode="pan"]:active {cursor:grabbing}
 #rubber {position:absolute; transform:translate(-50%,-50%); z-index:4; border-radius:50%; border:1.5px solid #08675f; background:#e3fbf77d; pointer-events:none}
@@ -1887,6 +1889,13 @@ function readActions(actions, guided=false) {
       }
       result.push(stroke);
     } else result.push({mode,color,width,points});
+    // A changing diameter is stored as runs of standard eraser sizes. Older
+    // boards simply omit this flag. Never group a pen, another step or a page.
+    if(op.continued===true && mode==="erase"){
+      const prev=result.at(-2),current=result.at(-1);
+      if(prev?.mode==="erase" && prev.q===current.q && prev.at===current.at)
+        current.continued=true;
+    }
   }
   return result;
 }
@@ -1939,14 +1948,21 @@ class Ink {
     canvas.addEventListener("contextmenu", event => event.preventDefault());
     canvas.addEventListener("pointerdown", e => {
       if (this.mode!=="pan" && this.canWrite && !this.canWrite())return;
-      if (this.active || e.button !== 0 || !e.isPrimary) return;
+      if (this.active || !e.isPrimary) return;
+      const eraserTip=e.pointerType==="pen" && (e.button===5 || (e.buttons&32)!==0);
+      if((e.button!==0 && !eraserTip) || (eraserTip && this.mode==="pan"))return;
+      const palm=this.mode==="pen" && eraserTip;
       hideTools();
       e.preventDefault();
       canvas.setPointerCapture(e.pointerId);
       this.active = {id:e.pointerId, x:e.clientX, y:e.clientY};
       if (this.mode === "pan") return;
-      const erasing = this.mode === "erase";
-      this.active.op = {mode: this.mode, color:this.pen, width:erasing ? this.size : this.width, points:[]};
+      if(palm){
+        this.active.palm={parts:[],speed:0,moves:0,level:0,at:e.timeStamp,rect:canvas.getBoundingClientRect()};
+        this.rubber.classList.add("palm");
+      }
+      this.active.op = {mode:palm?"erase":this.mode, color:this.pen,
+        width:palm?ERASER_WIDTHS[0]:this.mode==="erase"?this.size:this.width,points:[]};
       this.move(e);
     });
     canvas.addEventListener("pointermove", e => this.move(e));
@@ -1954,7 +1970,15 @@ class Ink {
     for (const name of ["pointerup", "pointercancel", "lostpointercapture"]) {
       canvas.addEventListener(name, e => {
         if (this.active?.id !== e.pointerId) return;
-        if (name === "pointerup") this.move(e);
+        if(name!=="pointerup" && this.active.palm){
+          this.active=null;
+          this.hideRubber();
+          this.replay();
+          return;
+        }
+        // A lift can report a default coordinate or tool size. Only apply
+        // confirmed contact samples to a palm erasure.
+        if (name === "pointerup" && !this.active.palm) this.move(e);
         this.finish();
       });
     }
@@ -2011,6 +2035,47 @@ class Ink {
     }
     return owner;
   }
+  hideRubber(){
+    this.rubber.hidden=true;
+    this.rubber.classList.remove("palm");
+  }
+  palmWidth(point,x,y,k){
+    const p=this.active.palm;
+    // Only trust a real eraser contact. On RE8603 both palm sites are pen/32
+    // with constant 1 x 1 geometry; there is no pressure or area distinction.
+    const measurable=point.width>1 && point.height>1;
+    const area=measurable?point.width*point.height*k*k:0;
+    if(p.x===undefined){
+      p.originX=p.x=x;p.originY=p.y=y;
+      p.level=area>=65*65?2:area>=34*34?1:0;
+      return ERASER_WIDTHS[p.level];
+    }
+    const dt=point.timeStamp-p.at;
+    const dist=Math.hypot(x-p.x,y-p.y);
+    p.x=x;p.y=y;p.at=point.timeStamp;
+    if(measurable){
+      // Hysteresis prevents flicker when the contact spans a size boundary.
+      const mid=p.level>=1?30:36, big=p.level===2?58:68;
+      p.level=area>=big*big?2:area>=mid*mid?1:0;
+    }else{
+      // Use displacement, not accumulated path length. Repeated tiny rubbing
+      // around one character should never grow into a sweep.
+      const speed=dist/Math.max(4,dt);
+      if(dt>75 || speed<.25){
+        p.originX=x;p.originY=y;p.speed=0;p.level=0;p.moves=0;
+      }else{
+        p.speed=.55*p.speed+.45*speed;
+        const travel=Math.hypot(x-p.originX,y-p.originY);
+        const mid=travel>=60 && p.speed>=(p.level ? .36 : .50);
+        const big=travel>=140 && p.speed>=(p.level===2 ? .78 : 1.05);
+        // A single sparse sample must not widen a whole sweep retroactively.
+        const level=big?2:mid?1:0;
+        p.moves++;
+        p.level=p.moves===1?0:Math.min(level,p.level+1);
+      }
+    }
+    return ERASER_WIDTHS[p.level];
+  }
   move(e) {
     if (this.active && this.active.id !== e.pointerId) return;
     if (this.mode === "pan") {
@@ -2022,17 +2087,40 @@ class Ink {
       return;
     }
     if (!this.active && this.mode === "pen") return;
-    const rect = this.canvas.getBoundingClientRect();
+    const rect = this.active?.palm?.rect ?? this.canvas.getBoundingClientRect();
     const samples = e.getCoalescedEvents?.() || [];
-    const op = this.active?.op;
+    let op = this.active?.op;
+    const palm=this.active?.palm, k=PAPER_W/rect.width;
     for (const point of samples.length ? samples : [e]) {
       const x = Math.round((point.clientX - rect.left)*PAPER_W/rect.width*10)/10;
       const y = Math.round((point.clientY - rect.top)*this.height/rect.height*10)/10;
-      if (this.mode === "erase") {
-        this.rubber.hidden = false;
-        this.rubber.style.cssText = `left:${x}px;top:${y}px;width:${this.size}px;height:${this.size}px`;
+      if(palm){
+        if(palm.startX===undefined){
+          palm.startX=x;palm.startY=y;
+          op.width=this.palmWidth(point,x,y,k);
+        }
+        if(!op.points.length && Math.hypot(x-palm.startX,y-palm.startY)>=3){
+          if(this.guide){
+            op.q=this.questionAt(palm.startX,palm.startY);
+            op.at=this.guide.positions[op.q]||1;
+          }
+          op.points.push(palm.startX,palm.startY);
+        }
+        if(op.points.length && (palm.x!==x || palm.y!==y)){
+          const width=this.palmWidth(point,x,y,k);
+          if(width!==op.width){
+            const prev=op.points.slice(-2);
+            if(op.points.length>2)palm.parts.push(op);
+            op=this.active.op={...op,width,points:prev};
+          }
+        }
       }
-      if (!op) continue;
+      if (palm || this.mode === "erase") {
+        const diameter=op?.width??this.size;
+        this.rubber.hidden=false;
+        this.rubber.style.cssText = `left:${x}px;top:${y}px;width:${diameter}px;height:${diameter}px`;
+      }
+      if (!op || (palm&&!op.points.length)) continue;
       if (this.guide && !op.points.length) {
         op.q=this.questionAt(x,y);
         op.at=this.guide.positions[op.q] || 1;
@@ -2061,25 +2149,29 @@ class Ink {
   }
   finish() {
     if (!this.active) return;
-    const {op,id} = this.active;
+    const {op,id,palm} = this.active;
     this.active = null;
     if (this.canvas.hasPointerCapture(id)) this.canvas.releasePointerCapture(id);
-    this.rubber.hidden = true;
-    if (op?.points.length && (op.mode === "pen" || this.hasInk())) {
-      if(this.guide){
-        if(op.mode==="erase"){
-          op.targets=visibleActions(this.layer,this.guide).filter(p=>p.mode==="pen" && overlaps(op,p));
-          if(!op.targets.length)return;
-        }
-        // Show newly written notes immediately even in a closed question.
-        // Re-entering shows them only when that question reaches step one.
-        if(!this.guide.positions[op.q]) this.guide.preview.add(op);
+    this.hideRubber();
+    if(!op?.points.length)return;
+    const parts=palm?palm.parts.concat(op):[op];
+    const pens=op.mode==="erase"?visibleActions(this.layer,this.guide).filter(p=>p.mode==="pen"):null;
+    let changed=false;
+    for(const part of parts){
+      if(pens){
+        const targets=pens.filter(p=>overlaps(part,p));
+        if(!targets.length)continue;
+        if(this.guide)part.targets=targets;
       }
-      this.page.height = this.height;
-      this.layer.actions.push(op);
-      this.layer.redo.length = 0;
-      this.change();
+      if(this.guide&&!this.guide.positions[part.q])this.guide.preview.add(part);
+      if(changed)part.continued=true;
+      this.layer.actions.push(part);
+      changed=true;
     }
+    if(!changed)return;
+    this.page.height = this.height;
+    this.layer.redo.length = 0;
+    this.change();
   }
   hasInk() {
     return visibleActions(this.layer,this.guide).some(op=>op.mode==="pen");
@@ -2141,7 +2233,9 @@ class Ink {
       const i=this.editIndex(action);
       if(i<0)return;
       const [from,to]=action==="undo"?[actions,redo]:[redo,actions];
-      to.push(from.splice(i,1)[0]);
+      let first=i;
+      while(first>0 && from[first].continued)first--;
+      for(const item of from.splice(first,i-first+1))to.push(item);
     } else return;
     this.replay();
     this.change();
